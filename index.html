@@ -60,6 +60,8 @@ h2{font:400 28px/1.1 'Noto Serif Display',Georgia,serif;margin:0 0 8px}
 ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 ol li button{width:100%;text-align:left;border:0;background:var(--bg2);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;line-height:1.4;display:flex;gap:10px}
 ol li button .n{color:var(--dim);font-weight:600;flex:none;width:1.4em}
+ol li button .tok{width:34px;flex:none;font-size:15px;box-shadow:none;align-self:start}
+ol li button{align-items:center}
 ol li.done button{opacity:.4;text-decoration:line-through}
 .pn{color:var(--c);font-weight:800}
 .rn{color:hsl(var(--h) 70% 72%);font-weight:800}
@@ -124,7 +126,7 @@ const OBJ=['','καρέκλα','χαλί','γλάστρα','τραπέζι','ν�
 const MEN=[['Αλέξης','Αλέξη'],['Γιώργος','Γιώργο'],['Νίκος','Νίκο'],['Στέλιος','Στέλιο'],['Πέτρος','Πέτρο'],['Θοδωρής','Θοδωρή'],['Μανώλης','Μανώλη'],['Άρης','Άρη'],['Λευτέρης','Λευτέρη'],['Τάκης','Τάκη']];
 const WOMEN=['Ελένη','Μαρία','Κατερίνα','Δέσποινα','Σοφία','Φωτεινή','Βάσω','Ειρήνη','Ζωή','Νεφέλη'];
 const VICTIMS=[['κ. Μαυρίδης','κ. Μαυρίδη','m'],['κα Ρήγα','κα Ρήγα','f'],['κ. Λάσκαρης','κ. Λάσκαρη','m'],['κα Αργυρού','κα Αργυρού','f'],['κ. Βαρδάκης','κ. Βαρδάκη','m'],['κα Μελά','κα Μελά','f']];
-const HUES=[12,195,100,285,45,330];
+const HUES=[5,50,115,185,235,300];
 const COLORS=['#5ec8f2','#ff6fa8','#b6e36b','#ffc94a','#c79bff','#ff9f5a'];
 const LEVELS={e:{N:4,extra:2,name:'Εύκολο'},m:{N:5,extra:1,name:'Μέτριο'},h:{N:6,extra:0,name:'Δύσκολο'}};
 
@@ -252,59 +254,37 @@ function solve(P,clues,limit){
 function mentions(cl,p){return cl.a===p||cl.b===p}
 
 function makeClues(P,cfg,R,ri,shuf){
-  const {N,room,obj,sol}=P,pool=[];
-  const add=(cl,w)=>{cl.w=w;pool.push(cl)};
+  // Ένα στοιχείο για κάθε άτομο (και για το θύμα), όπως στις κάρτες υπόπτων.
+  const {N,room,obj,sol}=P;
   const rowOf=c=>c/N|0,colOf=c=>c%N;
   const usedRooms=[...new Set(room)];
+  const cand=[];
   for(let a=0;a<N;a++){
-    const c=sol[a];
+    const c=sol[a],L=[];const add=(cl,w)=>{cl.w=w;L.push(cl)};
     add({t:'in',a,r:room[c]},3);
-    shuf(usedRooms.filter(r=>r!==room[c])).slice(0,2).forEach(r=>add({t:'nin',a,r},1.4));
-    if(obj[c]===1||obj[c]===2)add({t:'on',a,o:obj[c]},2.4);
-    for(const o of [3,4,5])if(nbrs(c,N).some(n=>room[n]===room[c]&&obj[n]===o))add({t:'by',a,o},2.2);
-    add({t:'row',a,k:rowOf(c)},cfg.N>5?.6:.9);
-    add({t:'col',a,k:colOf(c)},cfg.N>5?.6:.9);
+    usedRooms.filter(r=>r!==room[c]).forEach(r=>add({t:'nin',a,r},.6));
+    if(obj[c]===1||obj[c]===2)add({t:'on',a,o:obj[c]},3);
+    for(const o of [3,4,5])if(nbrs(c,N).some(n=>room[n]===room[c]&&obj[n]===o))add({t:'by',a,o},3);
+    add({t:'row',a,k:rowOf(c)},cfg.N>5?.5:.8);
+    add({t:'col',a,k:colOf(c)},cfg.N>5?.5:.8);
     for(let b=0;b<N;b++){
       if(a===b)continue;
       const cb=sol[b],same=room[c]===room[cb];
-      if(a<b){
-        if(same&&a&&b)add({t:'same',a,b},1.3);
-        if(!same)add({t:'diff',a,b},1);
-        if(same&&a&&b&&sol.filter(x=>room[x]===room[c]).length===2)add({t:'alone',a,b},1);
-      }
+      if(same&&a&&b)add({t:'same',a,b},1.2);
+      if(!same)add({t:'diff',a,b},.6);
+      if(same&&a&&b&&sol.filter(x=>room[x]===room[c]).length===2)add({t:'alone',a,b},1.2);
       if(rowOf(c)===rowOf(cb)-1)add({t:'up1',a,b},1.5);
-      else if(rowOf(c)<rowOf(cb))add({t:'above',a,b},.8);
-      if(colOf(c)<colOf(cb)&&R()<.5)add({t:'left',a,b},.8);
+      else if(rowOf(c)<rowOf(cb))add({t:'above',a,b},.6);
+      if(colOf(c)<colOf(cb))add({t:'left',a,b},.6);
     }
+    cand.push(L);
   }
-  for(const r of usedRooms){
-    const k=sol.filter(x=>room[x]===r).length;
-    if(r===room[sol[0]])continue;
-    add({t:'cnt',r,k},k?0.7:1.2);
+  const pickW=L=>{let tot=0;for(const x of L)tot+=x.w;let v=R()*tot;for(const x of L){if((v-=x.w)<=0)return x}return L[L.length-1]};
+  for(let t=0;t<250;t++){
+    const ch=cand.map(pickW);
+    if(solve(P,ch,2).count===1){P.clues=ch.map(({w,...c})=>c);return true}
   }
-  const order=pool.map(cl=>[-Math.log(R()+1e-12)/cl.w,cl]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-  const chosen=[];let ok=false;
-  for(const cl of order){chosen.push(cl);if(solve(P,chosen,2).count===1){ok=true;break}}
-  if(!ok)return false;
-  // ελαχιστοποίηση
-  for(const cl of shuf(chosen.slice())){
-    const rest=chosen.filter(x=>x!==cl);
-    if(solve(P,rest,2).count===1)chosen.splice(chosen.indexOf(cl),1);
-  }
-  // κάθε πρόσωπο να αναφέρεται τουλάχιστον μία φορά
-  for(let p=0;p<N;p++){
-    if(chosen.some(cl=>mentions(cl,p)))continue;
-    const c=order.find(cl=>!chosen.includes(cl)&&cl.a===p&&(cl.t==='nin'||cl.t==='by'||cl.t==='diff'||cl.t==='above'))||order.find(cl=>!chosen.includes(cl)&&mentions(cl,p));
-    if(c)chosen.push(c);
-  }
-  // επιπλέον βοηθητικά στοιχεία για εύκολα επίπεδα
-  let ex=cfg.extra;
-  for(const cl of order){if(ex<=0)break;if(!chosen.includes(cl)&&(cl.t==='in'||cl.t==='on'||cl.t==='by')){chosen.push(cl);ex--}}
-  if(chosen.length>N*3)return false;
-  const key=cl=>cl.a===undefined?99:cl.a===0?50:cl.a;
-  chosen.sort((x,y)=>key(x)-key(y));
-  P.clues=chosen.map(({w,...c})=>c);
-  return true;
+  return false;
 }
 
 // ---- κείμενο στοιχείων ----
@@ -312,9 +292,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 function pn(P,i){const p=P.ppl[i];return`<b class="pn" style="--c:${p.col}">${esc(p.n)}</b>`}
 function pa(P,i){const p=P.ppl[i];return`<b class="pn" style="--c:${p.col}">${esc(p.a)}</b>`}
 function nom(P,i,cap){const a=P.ppl[i].g==='m'?'ο':'η';return(cap?a.toUpperCase():a)+' '+pn(P,i)}
-function acc(P,i){return(P.ppl[i].g==='m'?'τον ':'την ')+pa(P,i)}
+function acc(P,i){const p=P.ppl[i],keepN=/^([αάεέηήιίοόυύωώκπτξψ]|γκ|μπ|ντ)/i.test(p.a.replace(/^κα? \. ?/,''))||p.v;return(p.g==='m'?'τον ':keepN?'την ':'τη ')+pa(P,i)}
 function rm(P,r){const R=ROOMS[P.rn[r]];return`${R[1]} <b class="rn" style="--h:${HUES[r]}">${R[2]}</b>`}
-function ord(k,N,w){return k===0?'την πρώτη '+w:k===N-1?'την τελευταία '+w:`τη ${k+1}η `+w}
+function ord(k,N,w,a,b){return k===0?`την πρώτη ${w} (${a})`:k===N-1?`την τελευταία ${w} (${b})`:`τη ${k+1}η ${w} από ${a}`}
 const NUMW=['κανένα άτομο','ένα άτομο','δύο άτομα','τρία άτομα','τέσσερα άτομα'];
 function clueHTML(P,cl){
   const A=cl.a!==undefined?nom(P,cl.a,1):'',N=P.N;
@@ -323,8 +303,8 @@ function clueHTML(P,cl){
     case'nin':return`${A} δεν ήταν ${rm(P,cl.r)}.`;
     case'on':return cl.o===1?`${A} καθόταν σε <b class="ob">καρέκλα</b>.`:`${A} στεκόταν πάνω σε <b class="ob">χαλί</b>.`;
     case'by':return`${A} ήταν δίπλα σε <b class="ob">${OBJ[cl.o]}</b>.`;
-    case'row':return`${A} ήταν σ${ord(cl.k,N,'σειρά')} από πάνω.`;
-    case'col':return`${A} ήταν σ${ord(cl.k,N,'στήλη')} από αριστερά.`;
+    case'row':return`${A} ήταν σ${ord(cl.k,N,'σειρά','πάνω','κάτω')}.`;
+    case'col':return`${A} ήταν σ${ord(cl.k,N,'στήλη','αριστερά','δεξιά')}.`;
     case'same':return`${A} και ${nom(P,cl.b)} ήταν στο ίδιο δωμάτιο.`;
     case'diff':return`${A} δεν ήταν στο ίδιο δωμάτιο με ${acc(P,cl.b)}.`;
     case'alone':{const f=P.ppl[cl.a].g==='f'&&P.ppl[cl.b].g==='f';return`${A} και ${nom(P,cl.b)} ήταν ${f?'μόνες':'μόνοι'} τους σε ένα δωμάτιο.`}
@@ -356,7 +336,7 @@ function open(lvl,num){
   store.lvl=lvl;store.lv[lvl].num=num;
   P=generate(lvl,num);
   const g=store.lv[lvl].g;
-  G=g&&g.num===num&&g.ver===2&&g.pos&&g.pos.length===P.N?g:Object.assign(fresh(),{num,ver:2});
+  G=g&&g.num===num&&g.ver===3&&g.pos&&g.pos.length===P.N?g:Object.assign(fresh(),{num,ver:3});
   store.lv[lvl].g=G;
   hist=[];sel=1;focus=-1;$('msg').textContent='';
   save();render();
@@ -402,7 +382,7 @@ function render(){
   const order=[...Array(N).keys()].slice(1).concat(0);
   $('pal').innerHTML=order.map(i=>{const p=P.ppl[i];return`<button data-p="${i}" aria-pressed="${sel===i}" class="${G.pos[i]>=0?'placed':''}"><span class="tok${p.v?' v':''}" style="--c:${p.col}">${esc(p.ini)}</span>${esc(p.n)}${p.v?' (θύμα)':''}</button>`}).join('')+`<button data-p="x" class="xb" aria-pressed="${sel==='x'}" aria-label="Σημείωση ✕">✕</button>`;
   // στοιχεία
-  $('clues').innerHTML=P.clues.map((cl,i)=>`<li class="${G.done.includes(i)?'done':''}"><button data-k="${i}"><span class="n">${i+1}.</span><span>${clueHTML(P,cl)}</span></button></li>`).join('')+`<li><button disabled><span class="n">★</span><span>Ο δολοφόνος ήταν ο μόνος ύποπτος στο ίδιο δωμάτιο με ${acc(P,0)}.</span></button></li>`;
+  $('clues').innerHTML=order.map(p=>{const i=P.clues.findIndex(cl=>cl.a===p),pp=P.ppl[p];return`<li class="${G.done.includes(i)?'done':''}"><button data-k="${i}"><span class="tok${pp.v?' v':''}" style="--c:${pp.col}">${esc(pp.ini)}</span><span>${clueHTML(P,P.clues[i])}</span></button></li>`}).join('')+`<li><button disabled><span class="n">★</span><span>Ο δολοφόνος ήταν ο μόνος ύποπτος στο ίδιο δωμάτιο με ${acc(P,0)}.</span></button></li>`;
   $('legend').innerHTML=[1,2,3,4,5].map(o=>`<span><svg viewBox="0 0 32 32">${ICON[o]}</svg>${OBJ[o][0].toUpperCase()+OBJ[o].slice(1)}${o>=3?' (εμπόδιο)':''}</span>`).join('');
   showInfo();
 }

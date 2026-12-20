@@ -1,5 +1,5 @@
 // Αποθηκεύει την εφαρμογή για να παίζει και χωρίς ίντερνετ.
-const CACHE = 'enochos-v3';
+const CACHE = 'enochos-v4';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 
 self.addEventListener('install', e => {
