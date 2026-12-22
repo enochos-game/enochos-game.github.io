@@ -37,10 +37,13 @@ main{max-width:1100px;margin:auto;padding:14px 16px 40px;display:grid;gap:18px}
 .cell{position:relative;border:0;padding:0;background:hsl(var(--h) 32% 34%);box-shadow:inset 0 0 0 .5px #00000040;display:grid;place-items:center;overflow:hidden}
 .cell.bt{border-top:3px solid var(--wall)}.cell.bb{border-bottom:3px solid var(--wall)}.cell.bl{border-left:3px solid var(--wall)}.cell.br{border-right:3px solid var(--wall)}
 .cell.blk{background:radial-gradient(circle at 50% 45%,hsl(var(--h) 30% 40%),hsl(var(--h) 30% 27%))}
+.cell.wt::before,.cell.wb::before,.cell.wl::before,.cell.wr::before{content:"";position:absolute;background:#6cc4ff;border-radius:2px;z-index:3;box-shadow:0 0 6px #6cc4ffaa}
+.cell.wt::before{top:-3px;left:18%;right:18%;height:6px}.cell.wb::before{bottom:-3px;left:18%;right:18%;height:6px}
+.cell.wl::before{left:-3px;top:18%;bottom:18%;width:6px}.cell.wr::before{right:-3px;top:18%;bottom:18%;width:6px}
 .cell.dim::after{content:"";position:absolute;inset:0;background:#0000004d;pointer-events:none}
 .cell.sel{box-shadow:inset 0 0 0 3px #fff}
 .cell svg.o{position:absolute;width:78%;height:78%;filter:drop-shadow(0 1px 1px #0006)}
-.cell svg.o1{width:62%;height:62%}.cell svg.o2,.cell svg.o6,.cell svg.o7,.cell svg.o12{width:92%;height:92%}
+.cell svg.o1{width:62%;height:62%}.cell svg.o2,.cell svg.o6,.cell svg.o7,.cell svg.o12,.cell svg.o17,.cell svg.o19{width:92%;height:92%}
 ol li button:disabled{opacity:1;cursor:default}
 .rl{position:absolute;left:3px;top:1px;font-size:11px;font-weight:600;color:#ffffffd0;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000;z-index:1}
 .x{position:absolute;font-size:28px;font-weight:800;color:#ffffffb0;line-height:1;z-index:2}
@@ -115,7 +118,8 @@ details li{margin:4px 0}
       <li>Κάθε σειρά και κάθε στήλη έχει <b>ακριβώς ένα</b> άτομο.</li>
       <li>Τα αντικείμενα που γράφουν «εμπόδιο» στο υπόμνημα δεν πατιούνται. Στα υπόλοιπα (καρέκλα, χαλί, αυτοκίνητο κ.ά.) μπορεί να βρίσκεται κάποιος.</li>
       <li>Το θύμα δεν έχει δικό του στοιχείο. «Μόνος» σημαίνει ότι δεν υπήρχε άλλος στο ίδιο δωμάτιο.</li>
-      <li>«Δίπλα» σημαίνει ακριβώς πάνω, κάτω, αριστερά ή δεξιά, μέσα στο ίδιο δωμάτιο.</li>
+      <li>«Δίπλα» σημαίνει ακριβώς πάνω, κάτω, αριστερά ή δεξιά, μέσα στο ίδιο δωμάτιο. «Δίπλα σε παράθυρο» σημαίνει στο τετράγωνο με την μπλε γραμμή.</li>
+      <li>Κάθε υπόθεση λύνεται με λογική, χωρίς μαντεψιές. Η «Βοήθεια» δείχνει το επόμενο λογικό βήμα.</li>
       <li>Ο δολοφόνος είναι ο <b>μόνος</b> ύποπτος που ήταν στο ίδιο δωμάτιο με το θύμα.</li>
       <li>Με το εργαλείο ✕ σημειώνεις τετράγωνα που αποκλείεις. Τα σκιασμένα τετράγωνα είναι σε σειρά ή στήλη που ήδη έχει άτομο.</li>
     </ul>
@@ -242,7 +246,8 @@ function gx(t,g){return t.replace(/\{του\}/g,g==='m'?'του':'της').repla
 const OBJS=[null,
  {n:'καρέκλα',open:1,on:'καθόταν σε'},{n:'χαλί',open:1,on:'στεκόταν πάνω σε'},{n:'γλάστρα'},{n:'τραπέζι'},{n:'ντουλάπα'},
  {n:'αυτοκίνητο',open:1,on:'ήταν μέσα σε'},{n:'λεκέ λαδιού',name:'λεκές λαδιού',open:1,on:'πατούσε σε'},{n:'τηλεόραση'},{n:'ράφι'},
- {n:'δέντρο'},{n:'λουλούδια'},{n:'ξαπλώστρα',open:1,on:'ξάπλωνε σε'},{n:'βαρέλι'},{n:'άγαλμα'},{n:'βιτρίνα'}];
+ {n:'δέντρο'},{n:'λουλούδια'},{n:'ξαπλώστρα',open:1,on:'ξάπλωνε σε'},{n:'βαρέλι'},{n:'άγαλμα'},{n:'βιτρίνα'},
+ {n:'κρεβάτι',open:1,on:'ξάπλωνε σε'},{n:'καναπέ',name:'καναπές',open:1,on:'καθόταν σε'},null,{n:'νούφαρα'}];
 const OBJ=OBJS.map(o=>o?(o.name||o.n):'');
 const BLK=o=>!!(o&&!OBJS[o].open);
 const MEN=[['Αλέξης','Αλέξη'],['Γιώργος','Γιώργο'],['Νίκος','Νίκο'],['Στέλιος','Στέλιο'],['Πέτρος','Πέτρο'],['Θοδωρής','Θοδωρή'],['Μανώλης','Μανώλη'],['Άρης','Άρη'],['Λευτέρης','Λευτέρη'],['Τάκης','Τάκη']];
@@ -250,7 +255,7 @@ const WOMEN=['Ελένη','Μαρία','Κατερίνα','Δέσποινα','Σ
 const VICTIMS=[['κ. Μαυρίδης','κ. Μαυρίδη','m'],['κα Ρήγα','κα Ρήγα','f'],['κ. Λάσκαρης','κ. Λάσκαρη','m'],['κα Αργυρού','κα Αργυρού','f'],['κ. Βαρδάκης','κ. Βαρδάκη','m'],['κα Μελά','κα Μελά','f']];
 const HUES=[5,50,115,185,235,300];
 const COLORS=['#5ec8f2','#ff6fa8','#b6e36b','#ffc94a','#c79bff','#ff9f5a'];
-const LEVELS={e:{N:4,extra:2,name:'Εύκολο'},m:{N:5,extra:1,name:'Μέτριο'},h:{N:6,extra:0,name:'Δύσκολο'}};
+const LEVELS={e:{N:4,name:'Εύκολο',maxLv:4,minSteps:3},m:{N:5,name:'Μέτριο',maxLv:5,minSteps:6},h:{N:6,name:'Δύσκολο',maxLv:6,minSteps:9}};
 
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -268,30 +273,65 @@ function generate(lvl,num){
 
 function nbrs(c,N){const r=c/N|0,k=c%N,o=[];if(r>0)o.push(c-N);if(r<N-1)o.push(c+N);if(k>0)o.push(c-1);if(k<N-1)o.push(c+1);return o}
 
-function build(N,R,ri,shuf){
-  const C=N*N,room=Array(C).fill(-1),size=Array(N).fill(1);
-  shuf([...Array(C).keys()]).slice(0,N).forEach((c,i)=>room[c]=i);
-  for(;;){
-    const fr=[];
-    for(let c=0;c<C;c++)if(room[c]<0)for(const n of nbrs(c,N))if(room[n]>=0)fr.push([c,room[n]]);
-    if(!fr.length)break;
-    let tot=0;const w=fr.map(([,r])=>{const x=1/(size[r]**2);tot+=x;return x});
-    let x=R()*tot,i=0;while(x>w[i]){x-=w[i];i++}
-    const [c,r]=fr[Math.min(i,fr.length-1)];room[c]=r;size[r]++;
+// Έπιπλα που ταιριάζουν σε κάθε είδος δωματίου (το πρώτο ταίριασμα στο όνομα κερδίζει).
+const FURN=[
+ [/υπνοδωμ|καμπίνα|σουίτα/i,[16,5,2,3]],[/σαλόνι|αναμονή|φουαγιέ|τζαμαρία/i,[17,8,2,3,1]],
+ [/κουζίνα|τραπεζαρία|εστιατόριο|μπαρ|γευσιγνωσ/i,[4,1,3]],[/βιβλιοθήκη|γραφείο|αρχείο|ρεσεψιόν/i,[9,1,4,3]],
+ [/γκαράζ|βαφείο|πλυντήριο/i,[6,7,9]],[/λιμνούλα/i,[19,10,11]],[/κήπος|αυλή|αμπέλι|αίθριο/i,[10,11,12]],
+ [/πισίνα|κατάστρωμα|βεράντα|ταράτσα/i,[12,3,1]],[/κελάρι|αποθήκη|αμπάρι|πατητήρι|εμφιαλωτ|σκηνικά/i,[13,9,2]],
+ [/αγάλματα|αγγεία|πωλητήριο|είσοδος/i,[14,15,3]],[/σκηνή|παρασκήνια|καμαρίνι|πλατεία/i,[1,9,5,8]],
+ [/καζίνο|γέφυρα|μηχανοστάσιο|σπα|εργαστήριο|μπάνιο/i,[4,9,1,3]]];
+function furnFor(name,S){for(const [re,l] of FURN)if(re.test(name))return l;return (S.open||[1,2]).concat(S.blk||[3,4,5])}
+
+// Ορθογώνια δωμάτια: κόβουμε το πλέγμα σε ορθογώνια κομμάτια.
+function rectRooms(N,k,R,ri){
+  let rs=[{r:0,c:0,h:N,w:N}];
+  for(let g=0;rs.length<k&&g<50;g++){
+    rs.sort((a,b)=>b.h*b.w-a.h*a.w);
+    const i=R()<.7?0:ri(rs.length),x=rs[i];
+    const vert=x.w>x.h||(x.w===x.h&&R()<.5);
+    const L=vert?x.w:x.h;if(L<2)continue;
+    const cut=1+ri(L-1);
+    const A=vert?{r:x.r,c:x.c,h:x.h,w:cut}:{r:x.r,c:x.c,h:cut,w:x.w};
+    const B=vert?{r:x.r,c:x.c+cut,h:x.h,w:x.w-cut}:{r:x.r+cut,c:x.c,h:x.h-cut,w:x.w};
+    if(A.h*A.w<2||B.h*B.w<2)continue;
+    rs.splice(i,1,A,B);
   }
-  if(size.some(s=>s<2))return null;
-  const si=ri(SETTINGS.length),S=SETTINGS[si],OP=S.open||[1,2],BL=S.blk||[3,4,5];
-  const obj=Array(C).fill(0).map(()=>{const x=R();return x<.22?BL[ri(BL.length)]:x<.42?OP[ri(OP.length)]:0});
-  if(obj.filter(BLK).length<N)return null; // πάντα αρκετά εμπόδια
+  const room=Array(N*N);
+  rs.forEach((x,i)=>{for(let r=x.r;r<x.r+x.h;r++)for(let c=x.c;c<x.c+x.w;c++)room[r*N+c]=i});
+  return {room,k:rs.length};
+}
+
+function build(N,R,ri,shuf){
+  const C=N*N;
+  const want={4:[2,3],5:[3,4],6:[4,5]}[N];
+  const {room,k}=rectRooms(N,want[0]+ri(2),R,ri);
+  if(k<want[0])return null;
+  const si=ri(SETTINGS.length),S=SETTINGS[si];
+  const rooms=shuf(S.rooms.slice()).slice(0,k);
+  // έπιπλα ανά δωμάτιο, κυρίως στους τοίχους
+  const obj=Array(C).fill(0);
+  for(let r=0;r<k;r++){
+    const cells=[...Array(C).keys()].filter(c=>room[c]===r);
+    const fl=furnFor(rooms[r][0],S);
+    const wall=c=>nbrs(c,N).length<4||nbrs(c,N).some(n=>room[n]!==r);
+    const pool=shuf(cells.slice()).sort((a,b)=>wall(b)-wall(a));
+    const n=Math.max(1,Math.round(cells.length*(.3+R()*.2)));
+    pool.slice(0,n).forEach((c,j)=>obj[c]=j<fl.length?fl[j]:fl[ri(fl.length)]);
+  }
+  if(obj.filter(BLK).length<N-1)return null;
   const open=c=>!BLK(obj[c]);
   let perm=null;
-  for(let t=0;t<300&&!perm;t++){const p=shuf([...Array(N).keys()]);if(p.every((k,r)=>open(r*N+k)))perm=p}
+  for(let t=0;t<300&&!perm;t++){const p=shuf([...Array(N).keys()]);if(p.every((q,r)=>open(r*N+q)))perm=p}
   if(!perm)return null;
   const rows=shuf([...Array(N).keys()]);
   const sol=rows.map(r=>r*N+perm[r]);
   const vr=room[sol[0]];
   const inV=sol.map((c,i)=>i).filter(i=>i>0&&room[sol[i]]===vr);
   if(inV.length!==1)return null;
+  // παράθυρα στους εξωτερικούς τοίχους
+  const edges=[];for(let c=0;c<C;c++){const r=c/N|0,q=c%N;if(r===0)edges.push([c,'t']);if(r===N-1)edges.push([c,'b']);if(q===0)edges.push([c,'l']);if(q===N-1)edges.push([c,'r'])}
+  const win=shuf(edges).slice(0,2+ri(N-2)).filter(([c])=>open(c));
   // ονόματα
   const v=VICTIMS[ri(VICTIMS.length)];
   const ppl=[{n:v[0],a:v[1],g:v[2],ini:v[0].split(' ')[1][0],col:'#efe7dc',v:1}];
@@ -301,13 +341,11 @@ function build(N,R,ri,shuf){
     const nm=m?men.pop():[wom[0],wom.shift()];
     ppl.push({n:nm[0],a:nm[1],g:m?'m':'f',ini:nm[0][0],col:cols[i-1]});
   }
-  // αποφυγή ίδιων αρχικών
   const seen=new Set();for(const p of ppl){if(seen.has(p.ini))p.ini=p.n.slice(0,2);seen.add(p.ini)}
-  const rooms=shuf(S.rooms.slice()).slice(0,N);
   const roles=shuf(S.roles.slice());
   for(let i=1;i<N;i++){const r=roles[i-1],p=ppl[i];p.role=p.g==='m'?r[0]:r[1];p.desc=gx(r[2],p.g);p.motive=gx(r[3],p.g)}
   ppl[0].role=S.victim[ppl[0].g];
-  return {N,room,obj,sol,ppl,rooms,set:si,murderer:inV[0]};
+  return {N,room,obj,sol,ppl,rooms,set:si,murderer:inV[0],win,winC:new Set(win.map(w=>w[0]))};
 }
 
 // ---- έλεγχος στοιχείων ----
@@ -319,6 +357,7 @@ function unaryOK(P,cl,c){
     case'nin':return P.room[c]!==cl.r;
     case'on':return P.obj[c]===cl.o;
     case'by':return nbrs(c,N).some(n=>P.room[n]===P.room[c]&&P.obj[n]===cl.o);
+    case'win':return P.winC.has(c);
     case'row':return (c/N|0)===cl.k;
     case'col':return c%N===cl.k;
   }
@@ -334,7 +373,7 @@ function binOK(P,cl,ca,cb){
     case'left':return ca%N<cb%N;
   }
 }
-const UN=new Set(['in','nin','on','by','row','col','either','soloin','with']),BI=new Set(['same','diff','up1','above','left','with']);
+const UN=new Set(['win','in','nin','on','by','row','col','either','soloin','with']),BI=new Set(['same','diff','up1','above','left','with']);
 function globOK(P,cl,pos){
   const cnt=r=>pos.filter(c=>P.room[c]===r).length;
   switch(cl.t){
@@ -380,6 +419,95 @@ function solve(P,clues,limit){
   return {count,first};
 }
 
+
+// ---- Λύση με λογική, βήμα βήμα (όπως θα έλυνε ένας άνθρωπος) ----
+// Επιστρέφει τη σειρά με την οποία βρίσκεται κάθε άτομο και γιατί.
+function logicSolve(P,clues){
+  const N=P.N,C=N*N,room=P.room,rowOf=c=>c/N|0,colOf=c=>c%N;
+  const cand=[],placed=Array(N).fill(-1),order=[];let steps=0,level=0;
+  const forB=new Map();
+  for(let p=0;p<N;p++){
+    const u=clues.filter(c=>UN.has(c.t)&&c.a===p);
+    cand.push(Array.from({length:C},(_,c)=>!BLK(P.obj[c])&&u.every(cl=>unaryOK(P,cl,c))));
+  }
+  const kill=(p,f)=>{let ch=false;for(let c=0;c<C;c++)if(cand[p][c]&&f(c)){cand[p][c]=false;ch=true}return ch};
+  // αρχικοί κανόνες από τα στοιχεία
+  for(const cl of clues){
+    if(cl.t==='with')kill(cl.b,c=>room[c]!==cl.r);
+    if(cl.t==='cnt'&&cl.k===0)for(let p=0;p<N;p++)kill(p,c=>room[c]===cl.r);
+    if(cl.t==='soloin')for(let p=0;p<N;p++)if(p!==cl.a)kill(p,c=>room[c]===cl.r);
+  }
+  const L=p=>{const o=[];for(let c=0;c<C;c++)if(cand[p][c])o.push(c);return o};
+  const roomsOf=p=>new Set(L(p).map(c=>room[c]));
+  const certainIn=(p,r)=>{const l=L(p);return l.length>0&&l.every(c=>room[c]===r)};
+  const canIn=(p,r)=>L(p).some(c=>room[c]===r);
+  const bins=clues.filter(c=>BI.has(c.t)&&c.t!=='with');
+  const free=()=>[...Array(N).keys()].filter(p=>placed[p]<0);
+  for(let it=0;it<500;it++){
+    let ch=false,lv=0,why='';
+    const fr=free();
+    if(!fr.length)break;
+    // 1. Ένα μόνο δυνατό τετράγωνο
+    for(const p of fr){const l=L(p);if(!l.length)return{ok:false};if(l.length===1){const c=l[0];placed[p]=c;order.push({p,c,why:'έχει πια μόνο ένα δυνατό τετράγωνο'});for(let q=0;q<N;q++)if(q!==p)kill(q,x=>rowOf(x)===rowOf(c)||colOf(x)===colOf(c));ch=true;lv=1;break}}
+    if(!ch){// 2. Μόνο ένας χωράει σε μια σειρά ή στήλη
+      for(const [f,w] of [[rowOf,'σειρά'],[colOf,'στήλη']]){
+        for(let k=0;k<N&&!ch;k++){
+          if(placed.some(c=>c>=0&&f(c)===k))continue;
+          const who=fr.filter(p=>L(p).some(c=>f(c)===k));
+          if(who.length===0)return{ok:false};
+          if(who.length===1&&kill(who[0],c=>f(c)!==k)){ch=true;lv=2}
+        }
+        if(ch)break;
+      }
+    }
+    if(!ch){// 3. Στοιχεία που δένουν δύο άτομα
+      for(const cl of bins){
+        if(kill(cl.a,c=>!L(cl.b).some(d=>binOK(P,cl,c,d))))ch=true;
+        if(kill(cl.b,d=>!L(cl.a).some(c=>binOK(P,cl,c,d))))ch=true;
+        if(ch){lv=3;break}
+      }
+    }
+    if(!ch){// 4. Δωμάτια: θύμα, «μόνος», «μόνοι τους», πλήθος
+      const vR=roomsOf(0);
+      for(const r of vR){
+        const sus=[...Array(N).keys()].slice(1);
+        const can=sus.filter(p=>canIn(p,r)),sure=sus.filter(p=>certainIn(p,r));
+        if(!can.length||sure.length>1){if(kill(0,c=>room[c]===r)){ch=true;break}}
+      }
+      if(!ch&&vR.size===1){const r=[...vR][0],sus=[...Array(N).keys()].slice(1);
+        const can=sus.filter(p=>canIn(p,r)),sure=sus.filter(p=>certainIn(p,r));
+        if(sure.length===1)for(const p of sus)if(p!==sure[0]&&kill(p,c=>room[c]===r))ch=true;
+        if(!ch&&can.length===1&&kill(can[0],c=>room[c]!==r))ch=true;}
+      // κανείς ύποπτος δεν μπαίνει σε δωμάτιο όπου υπάρχει σίγουρα άλλος και το θύμα
+      if(!ch)for(const cl of clues){
+        if(cl.t==='solo'){const rs=roomsOf(cl.a);
+          if(rs.size===1){const r=[...rs][0];for(let p=0;p<N;p++)if(p!==cl.a&&kill(p,c=>room[c]===r))ch=true}
+          for(const r of rs)if([...Array(N).keys()].some(p=>p!==cl.a&&certainIn(p,r))&&kill(cl.a,c=>room[c]===r))ch=true}
+        if(cl.t==='alone'){
+          if(kill(cl.a,c=>!L(cl.b).some(d=>room[d]===room[c])))ch=true;
+          if(kill(cl.b,c=>!L(cl.a).some(d=>room[d]===room[c])))ch=true;
+          const rs=roomsOf(cl.a);if(rs.size===1){const r=[...rs][0];for(let p=0;p<N;p++)if(p!==cl.a&&p!==cl.b&&kill(p,c=>room[c]===r))ch=true}}
+        if(cl.t==='cnt'&&cl.k>0){const sure=[...Array(N).keys()].filter(p=>certainIn(p,cl.r));
+          if(sure.length===cl.k)for(let p=0;p<N;p++)if(!sure.includes(p)&&kill(p,c=>room[c]===cl.r))ch=true}
+        if(ch)break;
+      }
+      if(ch)lv=4;
+    }
+    if(!ch){// 5. Κλειδωμένες σειρές/στήλες: δύο (ή τρία) άτομα μοιράζονται δύο (ή τρεις) σειρές
+      outer:for(const f of [rowOf,colOf])for(const sz of [2,3]){
+        if(fr.length<=sz)continue;
+        const combos=[];const rec=(s,a)=>{if(a.length===sz){combos.push(a);return}for(let i=s;i<fr.length;i++)rec(i+1,a.concat(fr[i]))};rec(0,[]);
+        for(const g of combos){const lines=new Set();g.forEach(p=>L(p).forEach(c=>lines.add(f(c))));
+          if(lines.size===sz){for(const p of fr)if(!g.includes(p)&&kill(p,c=>lines.has(f(c))))ch=true;if(ch){lv=4+sz-1;break outer}}}
+      }
+    }
+    if(!ch)break;
+    steps++;level=Math.max(level,lv);
+  }
+  const ok=placed.every((c,i)=>c===P.sol[i]);
+  return {ok,steps,level,order};
+}
+
 function mentions(cl,p){return cl.a===p||cl.b===p}
 
 function makeClues(P,cfg,R,ri,shuf){
@@ -396,6 +524,7 @@ function makeClues(P,cfg,R,ri,shuf){
     if(inR===1){add({t:'solo',a},1.6);add({t:'soloin',a,r:room[c]},1.4)}
     usedRooms.filter(r=>r!==room[c]).forEach(r=>add(R()<.5?{t:'either',a,r:room[c],r2:r}:{t:'either',a,r,r2:room[c]},.5));
     if(obj[c]&&!BLK(obj[c]))add({t:'on',a,o:obj[c]},3);
+    if(P.winC.has(c))add({t:'win',a},2.5);
     for(const o of new Set(obj.filter(BLK)))if(nbrs(c,N).some(n=>room[n]===room[c]&&obj[n]===o))add({t:'by',a,o},3);
     add({t:'row',a,k:rowOf(c)},cfg.N>5?.5:.8);
     add({t:'col',a,k:colOf(c)},cfg.N>5?.5:.8);
@@ -414,7 +543,10 @@ function makeClues(P,cfg,R,ri,shuf){
   const pickW=L=>{let tot=0;for(const x of L)tot+=x.w;let v=R()*tot;for(const x of L){if((v-=x.w)<=0)return x}return L[L.length-1]};
   for(let t=0;t<400;t++){
     const ch=cand.map(pickW);
-    if(solve(P,ch,2).count===1){P.clues=ch.map(({w,...c})=>c);return true}
+    if(solve(P,ch,2).count!==1)continue;
+    const L=logicSolve(P,ch);
+    if(!L.ok||L.level>cfg.maxLv||L.steps<cfg.minSteps)continue;
+    P.clues=ch.map(({w,...c})=>c);P.logic=L;return true
   }
   return false;
 }
@@ -438,6 +570,7 @@ function clueHTML(P,cl){
     case'soloin':return`${A} ήταν ${P.ppl[cl.a].g==='m'?'μόνος':'μόνη'} ${rm(P,cl.r)}.`;
     case'either':return`${A} ήταν ${rm(P,cl.r)} ή ${rm(P,cl.r2)}.`;
     case'with':return`${A} ήταν με ${acc(P,cl.b)} ${rm(P,cl.r)}.`;
+    case'win':return`${A} ήταν δίπλα σε <b class="ob">παράθυρο</b>.`;
     case'by':return`${A} ήταν δίπλα σε <b class="ob">${OBJS[cl.o].n}</b>.`;
     case'row':return`${A} ήταν σ${ord(cl.k,N,'σειρά','πάνω','κάτω')}.`;
     case'col':return`${A} ήταν σ${ord(cl.k,N,'στήλη','αριστερά','δεξιά')}.`;
@@ -467,7 +600,10 @@ const ICON={
  12:'<ellipse cx="16" cy="28" rx="13" ry="2" fill="#0005"/><path d="M3 22l18-1 8-9 1.5 1-8 10H3z" fill="#f2f2f2"/><path d="M4 22h18l7.5-9.5" stroke="#3aa6c9" stroke-width="2" fill="none"/><path d="M6 23v4M20 23v4" stroke="#9a9a9a" stroke-width="1.6"/><path d="M8 21h2M12 21h2M16 21h2" stroke="#3aa6c9" stroke-width="1.2"/>',
  13:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><path d="M8 4h16c2 8 2 16 0 24H8C6 20 6 12 8 4z" fill="#9a5b30"/><path d="M7 9h18M6.6 23h18.8" stroke="#555" stroke-width="2"/><path d="M12 4c-1 8-1 16 0 24M20 4c1 8 1 16 0 24" stroke="#7a4421" stroke-width="1"/><circle cx="16" cy="16" r="2" fill="#5a3218"/>',
  14:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><rect x="9" y="24" width="14" height="5" fill="#d9d2c5"/><rect x="11" y="22" width="10" height="2" fill="#c4bba9"/><circle cx="16" cy="6" r="3.5" fill="#ece6da"/><path d="M12 10h8l1 12h-10z" fill="#ece6da"/><path d="M12 10l-3 6 2 1 2-4M20 10l3 6-2 1-2-4" fill="#e1d9ca"/><path d="M13 14h6M13 18h6" stroke="#cfc6b4" stroke-width=".8"/>',
- 15:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><rect x="5" y="16" width="22" height="12" fill="#6b4024"/><rect x="5" y="5" width="22" height="12" rx="1" fill="#bfe3ff" opacity=".55" stroke="#e8f6ff" stroke-width="1.2"/><path d="M8 7l4 4M20 7l3 3" stroke="#fff" stroke-width="1" opacity=".8"/><path d="M12 15c0-4 2-6 4-6s4 2 4 6z" fill="#f2c14e"/><path d="M14 15v-3h4v3" fill="#e0a83a"/>'
+ 15:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><rect x="5" y="16" width="22" height="12" fill="#6b4024"/><rect x="5" y="5" width="22" height="12" rx="1" fill="#bfe3ff" opacity=".55" stroke="#e8f6ff" stroke-width="1.2"/><path d="M8 7l4 4M20 7l3 3" stroke="#fff" stroke-width="1" opacity=".8"/><path d="M12 15c0-4 2-6 4-6s4 2 4 6z" fill="#f2c14e"/><path d="M14 15v-3h4v3" fill="#e0a83a"/>',
+ 16:'<ellipse cx="16" cy="29" rx="12" ry="2" fill="#0005"/><rect x="5" y="3" width="22" height="25" rx="2" fill="#7a4a2b"/><rect x="7" y="5" width="18" height="21" rx="1.5" fill="#f2ead9"/><rect x="9" y="6.5" width="14" height="5" rx="2" fill="#ffffff"/><rect x="7" y="13" width="18" height="13" rx="1.5" fill="#5e8fd6"/><path d="M7 16h18" stroke="#4a76b8" stroke-width="1.2"/>',
+ 17:'<ellipse cx="16" cy="28" rx="13" ry="2" fill="#0005"/><rect x="5" y="8" width="22" height="10" rx="3" fill="#2f8f83"/><rect x="2" y="13" width="6" height="11" rx="2.5" fill="#267a70"/><rect x="24" y="13" width="6" height="11" rx="2.5" fill="#267a70"/><rect x="7" y="16" width="18" height="7" rx="2" fill="#3aa596"/><path d="M16 16v7" stroke="#2f8f83" stroke-width="1"/><path d="M5 24v3M27 24v3" stroke="#4a2a16" stroke-width="2"/>',
+ 19:'<rect x="1" y="1" width="30" height="30" rx="4" fill="#2c7fb0" opacity=".55"/><path d="M5 9c2-1 4-1 6 0M18 24c2-1 5-1 7 0" stroke="#bfe3ff" stroke-width="1" fill="none" opacity=".8"/><path d="M16 16m-7 0a7 5 0 1 0 14 0a7 5 0 1 0-14 0z" fill="#3f9b4a"/><path d="M16 16l7-2" stroke="#2c7fb0" stroke-width="1.6"/><circle cx="12" cy="14" r="2.4" fill="#ff8fb8"/><circle cx="12" cy="14" r="1" fill="#ffd34a"/><path d="M22 23m-4 0a4 3 0 1 0 8 0a4 3 0 1 0-8 0z" fill="#4cae55"/>'
 };
 const $=i=>document.getElementById(i);
 const KEY='enochos-v1';
@@ -483,7 +619,7 @@ function open(lvl,num){
   store.lvl=lvl;store.lv[lvl].num=num;
   P=generate(lvl,num);
   const g=store.lv[lvl].g;
-  G=g&&g.num===num&&g.ver===5&&g.pos&&g.pos.length===P.N?g:Object.assign(fresh(),{num,ver:5});
+  G=g&&g.num===num&&g.ver===6&&g.pos&&g.pos.length===P.N?g:Object.assign(fresh(),{num,ver:6});
   store.lv[lvl].g=G;
   hist=[];sel=1;focus=-1;$('msg').textContent='';
   save();render();
@@ -513,6 +649,7 @@ function render(){
     if(r===0||P.room[c-N]!==rm)cls.push('bt');if(r===N-1||P.room[c+N]!==rm)cls.push('bb');
     if(k===0||P.room[c-1]!==rm)cls.push('bl');if(k===N-1||P.room[c+1]!==rm)cls.push('br');
     if(BLK(P.obj[c]))cls.push('blk');
+    for(const [wc,sd] of P.win)if(wc===c)cls.push('w'+sd);
     const p=cellAt(c);
     if(p<0&&(usedR.has(r)||usedC.has(k)))cls.push('dim');
     if(c===focus)cls.push('sel');
@@ -523,7 +660,7 @@ function render(){
       const pp=P.ppl[p],bad=cnt(x=>(x/N|0)===r)>1||cnt(x=>x%N===k)>1;
       inner+=`<span class="tok${pp.v?' v':''}${bad?' bad':''}${G.hint.includes(p)?' hint':''}" style="--c:${pp.col}">${esc(pp.ini)}</span>`;
     }else if(G.x.includes(c))inner+='<span class="x">✕</span>';
-    const lab=`${R[0]}, σειρά ${r+1}, στήλη ${k+1}${P.obj[c]?', '+OBJ[P.obj[c]]:''}${p>=0?', '+P.ppl[p].n:''}`;
+    const lab=`${R[0]}, σειρά ${r+1}, στήλη ${k+1}${P.obj[c]?', '+OBJ[P.obj[c]]:''}${P.winC.has(c)?', παράθυρο':''}${p>=0?', '+P.ppl[p].n:''}`;
     h+=`<button class="${cls.join(' ')}" style="--h:${HUES[rm]}" data-c="${c}" aria-label="${esc(lab)}"${BLK(P.obj[c])?' aria-disabled="true"':''}>${inner}</button>`;
   }
   b.innerHTML=h;
@@ -532,14 +669,14 @@ function render(){
   $('pal').innerHTML=order.map(i=>{const p=P.ppl[i];return`<button data-p="${i}" aria-pressed="${sel===i}" class="${G.pos[i]>=0?'placed':''}"><span class="tok${p.v?' v':''}" style="--c:${p.col}">${esc(p.ini)}</span>${esc(p.n)}${p.v?' (θύμα)':''}</button>`}).join('')+`<button data-p="x" class="xb" aria-pressed="${sel==='x'}" aria-label="Σημείωση ✕">✕</button>`;
   // στοιχεία
   $('clues').innerHTML=order.map(p=>{const i=P.clues.findIndex(cl=>cl.a===p),pp=P.ppl[p];if(pp.v)return`<li><button disabled><span class="tok v" style="--c:${pp.col}">${esc(pp.ini)}</span><span><span class="who">${esc(pp.n)}, ${esc(pp.role)}</span><b>Το θύμα.</b> Ήταν ${pp.g==='m'?'μόνος':'μόνη'} με τον δολοφόνο.</span></button></li>`;return`<li class="${G.done.includes(i)?'done':''}"><button data-k="${i}"><span class="tok${pp.v?' v':''}" style="--c:${pp.col}">${esc(pp.ini)}</span><span><span class="who">${esc(pp.n)}, ${esc(pp.role)}${pp.desc?'. '+esc(pp.desc):''}</span>${clueHTML(P,P.clues[i])}</span></button></li>`}).join('');
-  $('legend').innerHTML=[...new Set(P.obj.filter(o=>o))].sort((x,y)=>BLK(x)-BLK(y)).map(o=>`<span><svg viewBox="0 0 32 32">${ICON[o]}</svg>${OBJ[o][0].toUpperCase()+OBJ[o].slice(1)}${BLK(o)?' (εμπόδιο)':''}</span>`).join('');
+  $('legend').innerHTML=[...new Set(P.obj.filter(o=>o))].sort((x,y)=>BLK(x)-BLK(y)).map(o=>`<span><svg viewBox="0 0 32 32">${ICON[o]}</svg>${OBJ[o][0].toUpperCase()+OBJ[o].slice(1)}${BLK(o)?' (εμπόδιο)':''}</span>`).join('')+(P.win.length?'<span><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="2" fill="#ffffff14"/><rect x="4" y="4" width="24" height="5" rx="1" fill="#6cc4ff"/></svg>Παράθυρο (μπλε γραμμή στον τοίχο)</span>':'');
   showInfo();
 }
 
 function showInfo(){
   if(focus<0){$('info').textContent=sel==='x'?'Πάτα τετράγωνα για να βάλεις ή να βγάλεις ✕.':`Επιλεγμένο: ${P.ppl[sel].n}. Πάτα ένα τετράγωνο για να το τοποθετήσεις.`;return}
   const c=focus,R=P.rooms[P.room[c]],o=P.obj[c];
-  $('info').textContent=`${R[0]} · σειρά ${(c/P.N|0)+1}, στήλη ${c%P.N+1}${o?' · '+OBJ[o]+(BLK(o)?' (δεν πατιέται)':''):''}`;
+  $('info').textContent=`${R[0]} · σειρά ${(c/P.N|0)+1}, στήλη ${c%P.N+1}${o?' · '+OBJ[o]+(BLK(o)?' (δεν πατιέται)':''):''}${P.winC.has(c)?' · παράθυρο':''}`;
 }
 
 function snap(){hist.push(JSON.stringify({pos:G.pos,x:G.x}));if(hist.length>200)hist.shift()}
@@ -602,11 +739,13 @@ function bind(){
   };
   $('hint').onclick=()=>{
     if(G.solved)return;
-    const order=[...Array(P.N).keys()].slice(1).concat(0);
-    const p=order.find(i=>G.pos[i]>=0&&G.pos[i]!==P.sol[i])??order.find(i=>G.pos[i]<0);
-    if(p===undefined)return;
+    // πρώτα διορθώνουμε όποιον είναι σε λάθος θέση, μετά το επόμενο λογικό βήμα
+    const bad=G.pos.findIndex((c,i)=>c>=0&&c!==P.sol[i]);
+    let p,why;
+    if(bad>=0){p=bad;why='ήταν σε λάθος θέση και μετακινήθηκε στη σωστή.'}
+    else{const st=P.logic.order.find(s=>G.pos[s.p]<0);if(!st)return;p=st.p;why=st.why+', με βάση όσα ξέρουμε μέχρι εδώ.'}
     snap();const c=P.sol[p],o=cellAt(c);if(o>=0)G.pos[o]=-1;G.pos[p]=c;G.x=G.x.filter(z=>z!==c);if(!G.hint.includes(p))G.hint.push(p);
-    $('msg').className='ok';$('msg').textContent=`Βοήθεια: ${P.ppl[p].n} τοποθετήθηκε σωστά.`;
+    $('msg').className='ok';$('msg').textContent=`Βοήθεια: ${P.ppl[p].g==='m'?'ο':'η'} ${P.ppl[p].n} ${why}`;
     save();render();checkDone();
   };
   $('dlg').addEventListener('click',e=>{
