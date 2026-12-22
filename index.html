@@ -93,11 +93,14 @@ details li{margin:4px 0}
 .cases .cur{outline:2px solid var(--acc)}
 .who-b{border:1px solid #ffffff33;background:#ffffff12;border-radius:999px;padding:6px 12px;min-height:36px;font-weight:700;color:var(--ink);margin-right:6px}
 .who-b::after{content:" ▾"}
-.prow{display:flex;gap:6px}.prow button[data-sw]{flex:1;width:auto}.cases .pdel{display:block;width:auto;flex:none;text-align:center;border:0;border-radius:10px;background:#ff3d5a22;color:#ff9fb0;padding:0 12px;min-height:44px;font-weight:600;font-size:14px}
+.prow{display:flex;gap:6px}.prow button[data-sw]{flex:1;width:auto;grid-template-columns:1.6em minmax(0,1fr) auto}.cases .pdel{display:block;width:auto;flex:none;text-align:center;border:0;border-radius:10px;background:#ff3d5a22;color:#ff9fb0;padding:0 12px;min-height:44px;font-weight:600;font-size:14px}
 .padd{margin:12px 0}.padd label{display:block;font-weight:600;margin-bottom:4px}.padd div{display:flex;gap:6px}
-.padd input{flex:1;font:inherit;font-size:16px;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:var(--ink)}
+.padd input,.cloud input{flex:1;font:inherit;font-size:16px;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:var(--ink)}
 .cases .pren{background:#ffffff14;color:var(--ink)}
-.padd button{border:0;border-radius:10px;padding:0 14px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg)}
+.cloud{margin-top:14px;border-top:1px solid #ffffff22;padding-top:10px}.cloud h3{margin:0 0 4px;font-size:18px}
+.cloud .row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cloud input{flex:1 1 180px}
+.cloud .gbtn{background:#fff;color:#1f1f1f}.cloud .err{color:#ff9fb0}.cloud .ok{color:#b6e36b}
+.padd button,.cloud button{border:0;border-radius:10px;padding:0 14px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg)}
 #dlg p{margin:6px 0 12px}
 #msg{min-height:22px;font-weight:600;margin:8px 0 0}
 #msg.ok{color:#b6e36b}#msg.no{color:#ff9fb0}
@@ -634,7 +637,8 @@ function saveProf(){try{localStorage.setItem(PKEY,JSON.stringify(prof))}catch(e)
 let P=null,G=null,sel=1,hist=[],focus=-1,tick=null;
 
 function load(){store=blank();try{const s=JSON.parse(localStorage.getItem(skey()));if(s&&s.lv)store=s}catch(e){}}
-function save(){try{localStorage.setItem(skey(),JSON.stringify(store))}catch(e){}}
+function save(){try{localStorage.setItem(skey(),JSON.stringify(store))}catch(e){}try{window.ENOCHOS_CLOUD?.onSave(store,curProf())}catch(e){}}
+const curProf=()=>prof.list.find(x=>x.id===prof.cur);
 
 function fresh(){return{pos:Array(P.N).fill(-1),x:[],done:[],hint:[],t:0,solved:false,acc:false}}
 
@@ -769,10 +773,11 @@ function catalog(l,count){
 function profiles(msg,renId){
   const ren=renId&&prof.list.find(x=>x.id===renId);
   dlg(`<h2>Παίκτες</h2><p class="tip">Κάθε παίκτης έχει τις δικές του λυμένες υποθέσεις σε αυτή τη συσκευή.</p>
-  <ul class="cases">${prof.list.map(x=>`<li class="prow"><button data-sw="${x.id}" class="${x.id===prof.cur?'cur':''}"><b>${x.id===prof.cur?'●':'○'}</b><span>${esc(x.name)}</span><em>${solvedCount(x.id)} λυμένες</em></button><button class="pdel pren" data-ren="${x.id}" aria-label="Μετονομασία ${esc(x.name)}">Μετονομασία</button>${prof.list.length>1?`<button class="pdel" data-del="${x.id}" aria-label="Διαγραφή ${esc(x.name)}">Διαγραφή</button>`:''}</li>`).join('')}</ul>
+  <ul class="cases">${prof.list.map(x=>`<li class="prow"><button data-sw="${x.id}" class="${x.id===prof.cur?'cur':''}"><b>${x.id===prof.cur?'●':'○'}</b><span>${esc(x.name)}</span><em>${solvedCount(x.id)} λυμένες</em></button><button class="pdel pren" data-ren="${x.id}" aria-label="Μετονομασία ${esc(x.name)}">Όνομα ✎</button>${prof.list.length>1?`<button class="pdel" data-del="${x.id}" aria-label="Διαγραφή ${esc(x.name)}">Διαγραφή</button>`:''}</li>`).join('')}</ul>
   ${ren?`<form id="rform" class="padd"><label for="rname">Νέο όνομα για «${esc(ren.name)}»</label><div><input id="rname" maxlength="20" value="${esc(ren.name)}" autocomplete="off"><button type="button" id="rsave" data-id="${ren.id}">Αποθήκευση</button></div></form>`:''}
   <form id="pform" class="padd"><label for="pname">Νέος παίκτης</label><div><input id="pname" maxlength="20" placeholder="Όνομα" autocomplete="off"><button type="button" id="padd" class="go">Προσθήκη</button></div></form>
-  ${msg?`<p class="tip">${esc(msg)}</p>`:''}<div class="tools"><button id="dclose">Κλείσιμο</button></div>`);
+  ${msg?`<p class="tip">${esc(msg)}</p>`:''}<div id="cloudbox" class="cloud"></div><div class="tools"><button id="dclose">Κλείσιμο</button></div>`);
+  const cb=$('cloudbox');if(window.ENOCHOS_CLOUD)window.ENOCHOS_CLOUD.render(cb);else cb.innerHTML='<h3>Λογαριασμός</h3><p class="tip">Η σύνδεση με λογαριασμό, για να παίζεις από πολλές συσκευές, υπάρχει στην εφαρμογή enochos-game.github.io.</p>';
   $('pform').onsubmit=e=>{e.preventDefault();const v=$('pname').value.trim();if(v)addProf(v)};
   if(ren){const f=$('rname');f.focus();f.select();$('rform').onsubmit=e=>{e.preventDefault();renameProf(ren.id,f.value)}}
 }
@@ -787,6 +792,25 @@ function removeProf(id){
   if(prof.cur===id){prof.cur=prof.list[0].id;saveProf();load();open(store.lvl,store.lv[store.lvl].num)}else saveProf();
   profiles('Ο παίκτης διαγράφηκε.');
 }
+
+
+// ---- Σύνδεση με τον λογαριασμό (το cloud.js τα χρησιμοποιεί στην εφαρμογή του GitHub) ----
+window.ENOCHOS={
+  profiles:()=>prof,
+  current:curProf,
+  store:()=>store,
+  // δένει έναν λογαριασμό με παίκτη: τον ίδιο αν ήδη υπάρχει, τον τωρινό αν είναι ελεύθερος, αλλιώς νέο
+  bind(uid,name,email){
+    let p=prof.list.find(x=>x.uid===uid);
+    if(!p){const c=curProf();if(c&&!c.uid)p=c;else{p={id:'p'+Date.now().toString(36),name:name||email||'Παίκτης'};prof.list.push(p)}}
+    p.uid=uid;p.email=email;if(name&&/^Παίκτης( \d+)?$/.test(p.name))p.name=name;
+    saveProf();if(p.id!==prof.cur)switchTo(p.id);else render();
+    return p;
+  },
+  // βάζει την ενωμένη πρόοδο και ξανανοίγει την τωρινή υπόθεση
+  apply(s){if(!s||!s.lv)return;store=s;save();open(store.lvl,store.lv[store.lvl].num)},
+  refresh(){if($('dlg').classList.contains('on')&&$('cloudbox'))window.ENOCHOS_CLOUD?.render($('cloudbox'));render()}
+};
 
 function fmt(t){return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
 
@@ -843,4 +867,5 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }</script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+<script type="module" src="cloud.js"></script>
 </body></html>

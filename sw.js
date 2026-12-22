@@ -1,6 +1,7 @@
 // Αποθηκεύει την εφαρμογή για να παίζει και χωρίς ίντερνετ.
-const CACHE = 'enochos-v13';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/lens-192.png', 'icons/lens-512.png', 'icons/lens-180.png'];
+const CACHE = 'enochos-v14';
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'cloud.js', 'firebase-config.js', 'icons/lens-192.png', 'icons/lens-512.png', 'icons/lens-180.png'];
+const FONTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -12,25 +13,20 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// Πρώτα δίκτυο για τη σελίδα (για να έρχονται οι ενημερώσεις), αλλιώς από την cache.
-// Για γραμματοσειρές και εικονίδια: πρώτα cache.
+const put = (req, r) => { if (r && (r.ok || r.type === 'opaque')) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; };
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  const isPage = req.mode === 'navigate' || req.url.endsWith('index.html');
-  if (isPage) {
-    e.respondWith(fetch(req).then(r => {
-      const copy = r.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
-      return r;
-    }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
+  const url = new URL(req.url);
+  const same = url.origin === self.location.origin;
+  // Λογαριασμοί και Firestore (Google) περνάνε κατευθείαν, χωρίς cache.
+  if (!same && !FONTS.test(req.url)) return;
+  // Σελίδα και ρυθμίσεις: πρώτα το δίκτυο για να έρχονται οι ενημερώσεις, αλλιώς το αντίγραφο.
+  if (req.mode === 'navigate' || /\/(index\.html|firebase-config\.js|cloud\.js)$/.test(url.pathname)) {
+    e.respondWith(fetch(req).then(r => put(req, r)).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
-    if (r.ok || r.type === 'opaque') {
-      const copy = r.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
-    }
-    return r;
-  })));
+  // Εικονίδια, γραμματοσειρές, βιβλιοθήκες: πρώτα το αντίγραφο.
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => put(req, r))));
 });
