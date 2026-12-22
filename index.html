@@ -40,7 +40,8 @@ main{max-width:1100px;margin:auto;padding:14px 16px 40px;display:grid;gap:18px}
 .cell.dim::after{content:"";position:absolute;inset:0;background:#0000004d;pointer-events:none}
 .cell.sel{box-shadow:inset 0 0 0 3px #fff}
 .cell svg.o{position:absolute;width:78%;height:78%;filter:drop-shadow(0 1px 1px #0006)}
-.cell svg.o1{width:62%;height:62%}.cell svg.o2{width:92%;height:92%}
+.cell svg.o1{width:62%;height:62%}.cell svg.o2,.cell svg.o6,.cell svg.o7,.cell svg.o12{width:92%;height:92%}
+ol li button:disabled{opacity:1;cursor:default}
 .rl{position:absolute;left:3px;top:1px;font-size:11px;font-weight:600;color:#ffffffd0;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px #000;z-index:1}
 .x{position:absolute;font-size:28px;font-weight:800;color:#ffffffb0;line-height:1;z-index:2}
 .tok{position:relative;z-index:2;width:68%;aspect-ratio:1;border-radius:50%;background:var(--c);color:#1d0f1f;display:grid;place-items:center;font-weight:800;font-size:clamp(14px,4vw,22px);box-shadow:0 2px 0 #0006,0 0 0 2px #1d0f1f}
@@ -112,7 +113,8 @@ details li{margin:4px 0}
   <details id="rules"><summary>Πώς παίζεται</summary>
     <ul>
       <li>Κάθε σειρά και κάθε στήλη έχει <b>ακριβώς ένα</b> άτομο.</li>
-      <li>Η γλάστρα, το τραπέζι και η ντουλάπα είναι εμπόδια και δεν πατιούνται. Σε καρέκλα και χαλί μπορεί να σταθεί κάποιος.</li>
+      <li>Τα αντικείμενα που γράφουν «εμπόδιο» στο υπόμνημα δεν πατιούνται. Στα υπόλοιπα (καρέκλα, χαλί, αυτοκίνητο κ.ά.) μπορεί να βρίσκεται κάποιος.</li>
+      <li>Το θύμα δεν έχει δικό του στοιχείο. «Μόνος» σημαίνει ότι δεν υπήρχε άλλος στο ίδιο δωμάτιο.</li>
       <li>«Δίπλα» σημαίνει ακριβώς πάνω, κάτω, αριστερά ή δεξιά, μέσα στο ίδιο δωμάτιο.</li>
       <li>Ο δολοφόνος είναι ο <b>μόνος</b> ύποπτος που ήταν στο ίδιο δωμάτιο με το θύμα.</li>
       <li>Με το εργαλείο ✕ σημειώνεις τετράγωνα που αποκλείεις. Τα σκιασμένα τετράγωνα είναι σε σειρά ή στήλη που ήδη έχει άτομο.</li>
@@ -127,6 +129,7 @@ details li{margin:4px 0}
 // Δωμάτιο: [όνομα, πρόθεση, όνομα με μικρά]. Ρόλος: [αρσενικό, θηλυκό, περιγραφή, κίνητρο].
 const SETTINGS=[
 {t:'Το αρχοντικό στο Πήλιο',
+ open:[1,2],blk:[3,4,5,9],
  scene:'Βροχερό βράδυ στο πέτρινο αρχοντικό. Μετά το δείπνο τα φώτα έσβησαν για ένα λεπτό, κι όταν ξανάναψαν ακούστηκε μια κραυγή.',
  victim:{m:'ο γέρος άρχοντας του σπιτιού',f:'η αυστηρή κυρία του σπιτιού'},
  rooms:[['Κουζίνα','στην','κουζίνα'],['Σαλόνι','στο','σαλόνι'],['Βιβλιοθήκη','στη','βιβλιοθήκη'],['Τραπεζαρία','στην','τραπεζαρία'],['Υπνοδωμάτιο','στο','υπνοδωμάτιο'],['Κελάρι','στο','κελάρι'],['Γραφείο','στο','γραφείο'],['Αυλή','στην','αυλή']],
@@ -139,6 +142,7 @@ const SETTINGS=[
   ['ο οικονόμος','η οικονόμος','Κρατάει όλα τα κλειδιά του σπιτιού.','έκλεβε χρόνια από τα ταμεία του σπιτιού'],
   ['ο γιατρός','η γιατρός','Παρακολουθεί την υγεία του θύματος.','ήθελε να κρύψει ένα παλιό ιατρικό λάθος']]},
 {t:'Το ξενοδοχείο στη Σαντορίνη',
+ open:[1,12,2],blk:[3,4,8],
  scene:'Λίγο πριν από τη δύση, στο πιο ακριβό ξενοδοχείο της καλντέρας, η μουσική στη βεράντα σταμάτησε απότομα.',
  victim:{m:'ο πλούσιος ιδιοκτήτης του ξενοδοχείου',f:'η πλούσια ιδιοκτήτρια του ξενοδοχείου'},
  rooms:[['Ρεσεψιόν','στη','ρεσεψιόν'],['Μπαρ','στο','μπαρ'],['Πισίνα','στην','πισίνα'],['Εστιατόριο','στο','εστιατόριο'],['Σουίτα','στη','σουίτα'],['Βεράντα','στη','βεράντα'],['Σπα','στο','σπα'],['Κουζίνα','στην','κουζίνα']],
@@ -151,6 +155,7 @@ const SETTINGS=[
   ['ο φωτογράφος','η φωτογράφος','Φωτογραφίζει τον γάμο του Σαββάτου.','μια φωτογραφία θα κατέστρεφε την καριέρα {του}'],
   ['ο φιλοξενούμενος','η φιλοξενούμενη','Έρχεται κάθε καλοκαίρι, στο ίδιο δωμάτιο.','είχε μια παλιά, ανεξόφλητη διαφορά με το θύμα']]},
 {t:'Το κρουαζιερόπλοιο στο Αιγαίο',
+ open:[1,12],blk:[4,9,5,13],
  scene:'Μεσάνυχτα, ανάμεσα στη Νάξο και την Πάρο. Το πλοίο λικνιζόταν στα κύματα όταν κάποιος χτύπησε την καμπάνα του κινδύνου.',
  victim:{m:'ο καπετάνιος του πλοίου',f:'η καπετάνισσα του πλοίου'},
  rooms:[['Γέφυρα','στη','γέφυρα'],['Καμπίνα','στην','καμπίνα'],['Κατάστρωμα','στο','κατάστρωμα'],['Καζίνο','στο','καζίνο'],['Εστιατόριο','στο','εστιατόριο'],['Μηχανοστάσιο','στο','μηχανοστάσιο'],['Σαλόνι','στο','σαλόνι'],['Αμπάρι','στο','αμπάρι']],
@@ -163,6 +168,7 @@ const SETTINGS=[
   ['ο γιατρός του πλοίου','η γιατρός του πλοίου','Έχει πρόσβαση σε όλα τα φάρμακα.','είχε πουλήσει φάρμακα του πλοίου και θα αποκαλυπτόταν'],
   ['ο ναύτης','η ναύτρια','Ήταν σε βάρδια όλη τη νύχτα.','{του} είχαν κόψει τον μισθό τρεις μήνες']]},
 {t:'Το θέατρο της πόλης',
+ open:[1,2],blk:[9,5,8,14],
  scene:'Βράδυ πρεμιέρας. Η αυλαία έπεσε στο τέλος της πρώτης πράξης, αλλά στην υπόκλιση έλειπε ένα πρόσωπο.',
  victim:{m:'ο διάσημος σκηνοθέτης',f:'η διάσημη πρωταγωνίστρια'},
  rooms:[['Σκηνή','στη','σκηνή'],['Παρασκήνια','στα','παρασκήνια'],['Καμαρίνι','στο','καμαρίνι'],['Φουαγιέ','στο','φουαγιέ'],['Πλατεία','στην','πλατεία'],['Σκηνικά','στην','αποθήκη σκηνικών'],['Γραφείο','στο','γραφείο'],['Ταράτσα','στην','ταράτσα']],
@@ -175,6 +181,7 @@ const SETTINGS=[
   ['ο ταμίας','η ταμίας','Μετράει τα εισιτήρια κάθε βράδυ.','έλειπαν χρήματα από το ταμείο και το θύμα το ήξερε'],
   ['ο συγγραφέας','η συγγραφέας','Έγραψε το έργο, αλλά δεν αναγνωρίζει τίποτα πια.','το θύμα είχε αλλάξει το τέλος του έργου {του}']]},
 {t:'Το οινοποιείο στη Νεμέα',
+ open:[1,2],blk:[13,4,10,9],
  scene:'Η μέρα του τρύγου τελείωσε με γλέντι στην αυλή. Το πρωί, κάποιος κατέβηκε στο κελάρι και βρήκε το αδιανόητο.',
  victim:{m:'ο οινοποιός που έφτιαξε το κτήμα',f:'η οινοποιός που έφτιαξε το κτήμα'},
  rooms:[['Κελάρι','στο','κελάρι'],['Αμπέλι','στο','αμπέλι'],['Γευσιγνωσία','στην','αίθουσα γευσιγνωσίας'],['Πατητήρι','στο','πατητήρι'],['Γραφείο','στο','γραφείο'],['Αυλή','στην','αυλή'],['Αποθήκη','στην','αποθήκη'],['Εμφιαλωτήριο','στο','εμφιαλωτήριο']],
@@ -187,6 +194,7 @@ const SETTINGS=[
   ['ο λογιστής','η λογίστρια','Κρατάει τα βιβλία του κτήματος.','τα βιβλία είχαν τρύπες που μόνο αυτ{ος} ήξερε'],
   ['ο ξάδερφος','η ξαδέρφη','Ήρθε από την Αθήνα για τον τρύγο.','είχε κρυφό μερίδιο στη διαθήκη']]},
 {t:'Το μουσείο της πλατείας',
+ open:[1,2],blk:[14,15,3,9],
  scene:'Βράδυ εγκαινίων μιας νέας έκθεσης. Οι καλεσμένοι έπιναν κρασί ανάμεσα στα αγάλματα, ώσπου ο συναγερμός σήμανε.',
  victim:{m:'ο διευθυντής του μουσείου',f:'η διευθύντρια του μουσείου'},
  rooms:[['Αγάλματα','στην','αίθουσα αγαλμάτων'],['Αγγεία','στην','αίθουσα αγγείων'],['Πωλητήριο','στο','πωλητήριο'],['Εργαστήριο','στο','εργαστήριο'],['Είσοδος','στην','είσοδο'],['Αποθήκη','στην','αποθήκη'],['Αρχείο','στο','αρχείο'],['Αίθριο','στο','αίθριο']],
@@ -197,14 +205,46 @@ const SETTINGS=[
   ['ο συλλέκτης','η συλλέκτρια','Δάνεισε στο μουσείο τα πιο ακριβά κομμάτια.','ήθελε πίσω τη συλλογή {του} και το θύμα αρνιόταν'],
   ['ο δημοσιογράφος','η δημοσιογράφος','Γράφει για την έκθεση στην εφημερίδα.','το θύμα είχε στοιχεία ότι η μεγάλη {του} έρευνα ήταν ψέμα'],
   ['ο ξεναγός','η ξεναγός','Ξέρει την ιστορία κάθε εκθέματος.','θα απολυόταν την επόμενη μέρα'],
-  ['ο χορηγός','η χορηγός','Πλήρωσε για όλη τη νέα πτέρυγα.','το όνομά {του} θα έβγαινε από την πτέρυγα']]}
+  ['ο χορηγός','η χορηγός','Πλήρωσε για όλη τη νέα πτέρυγα.','το όνομά {του} θα έβγαινε από την πτέρυγα']]},
+{t:'Το συνεργείο της εθνικής οδού',
+ open:[6,7,1],blk:[9,4,8,3],
+ scene:'Βράδυ Παρασκευής, λίγο πριν κλείσει το συνεργείο. Ένα αυτοκίνητο έμεινε με ανοιχτό καπό και κάποιος δεν θα ξαναγύριζε σπίτι.',
+ victim:{m:'ο ιδιοκτήτης του συνεργείου',f:'η ιδιοκτήτρια του συνεργείου'},
+ rooms:[['Ρεσεψιόν','στη','ρεσεψιόν'],['Αναμονή','στον','χώρο αναμονής'],['Γκαράζ','στο','γκαράζ'],['Αποθήκη','στην','αποθήκη'],['Γραφείο','στο','γραφείο'],['Πλυντήριο','στο','πλυντήριο'],['Βαφείο','στο','βαφείο'],['Αυλή','στην','αυλή']],
+ roles:[
+  ['ο μηχανικός','η μηχανικός','Έχει λάδια ως τους αγκώνες.','{του} χρωστούσαν μισθούς έξι μηνών'],
+  ['ο πελάτης','η πελάτισσα','Περιμένει το αυτοκίνητό {του} από το πρωί.','ο λογαριασμός της επισκευής ήταν φουσκωμένος'],
+  ['ο ανταγωνιστής','η ανταγωνίστρια','Έχει το συνεργείο απέναντι.','ήθελε τους πελάτες του δρόμου μόνο για τον εαυτό {του}'],
+  ['ο ασφαλιστής','η ασφαλίστρια','Ήρθε για ένα ύποπτο τρακάρισμα.','είχαν στήσει μαζί απάτες με τις ασφάλειες'],
+  ['ο βοηθός','η βοηθός','Μαθαίνει τη δουλειά εδώ και έναν χρόνο.','{τον} κατηγόρησαν για κλοπή ανταλλακτικών'],
+  ['ο προμηθευτής','η προμηθεύτρια','Φέρνει ανταλλακτικά κάθε Παρασκευή.','τα ανταλλακτικά {του} ήταν μεταχειρισμένα, πουλημένα για καινούργια'],
+  ['ο ταξιτζής','η ταξιτζού','Φέρνει το ταξί {του} για σέρβις κάθε μήνα.','είχε δει τι κρυβόταν στο πορτμπαγκάζ ενός αυτοκινήτου']]},
+{t:'Το σπίτι με τον μεγάλο κήπο',
+ open:[2,12,1],blk:[10,11,4,8,9],
+ scene:'Καλοκαιρινό απόγευμα, με τζιτζίκια και λεμονάδα στον κήπο. Ξαφνικά ο σκύλος άρχισε να γαβγίζει και δεν σταματούσε.',
+ victim:{m:'ο ηλικιωμένος ιδιοκτήτης του σπιτιού',f:'η ηλικιωμένη ιδιοκτήτρια του σπιτιού'},
+ rooms:[['Κήπος','στον','κήπο'],['Λιμνούλα','στη','λιμνούλα'],['Αποθήκη','στην','αποθήκη εργαλείων'],['Αυλή','στην','αυλή'],['Σαλόνι','στο','σαλόνι'],['Κουζίνα','στην','κουζίνα'],['Υπνοδωμάτιο','στο','υπνοδωμάτιο'],['Τζαμαρία','στην','τζαμαρία']],
+ roles:[
+  ['ο εγγονός','η εγγονή','Έρχεται κάθε Κυριακή για φαγητό.','είχε χάσει πολλά λεφτά και ήθελε την κληρονομιά'],
+  ['ο κηπουρός','η κηπουρός','Φύτεψε κάθε τριανταφυλλιά του κήπου.','το θύμα ήθελε να ξεριζώσει τον κήπο για πισίνα'],
+  ['ο γείτονας','η γειτόνισσα','Παραπονιέται συνέχεια για τα κλαδιά.','μάλωναν χρόνια για τον φράχτη'],
+  ['ο νοσηλευτής','η νοσηλεύτρια','Φροντίζει το θύμα κάθε πρωί.','είχε γραφτεί κρυφά στη διαθήκη'],
+  ['ο μεσίτης','η μεσίτρια','Θέλει να πουλήσει το σπίτι.','το θύμα αρνιόταν να υπογράψει την πώληση'],
+  ['ο ζωγράφος','η ζωγράφος','Ζωγραφίζει τη λιμνούλα όλο το καλοκαίρι.','είχε πουλήσει έναν πίνακα του σπιτιού για δικό {του}'],
+  ['ο ταχυδρόμος','η ταχυδρόμος','Φέρνει τα γράμματα κάθε μεσημέρι.','είχε ανοίξει ένα γράμμα που δεν έπρεπε']]}
 ];
 
 function gx(t,g){return t.replace(/\{του\}/g,g==='m'?'του':'της').replace(/\{τον\}/g,g==='m'?'τον':'την').replace(/\{ος\}/g,g==='m'?'ος':'η')}
 // ---- Μηχανή γρίφων: δημιουργία και επίλυση ----
 
 // 0 δάπεδο, 1 καρέκλα, 2 χαλί (πατιούνται) · 3 γλάστρα, 4 τραπέζι, 5 ντουλάπα (εμπόδια)
-const OBJ=['','καρέκλα','χαλί','γλάστρα','τραπέζι','ντουλάπα'];
+// Αντικείμενα: όνομα, αν πατιέται, και πώς το λέει το στοιχείο.
+const OBJS=[null,
+ {n:'καρέκλα',open:1,on:'καθόταν σε'},{n:'χαλί',open:1,on:'στεκόταν πάνω σε'},{n:'γλάστρα'},{n:'τραπέζι'},{n:'ντουλάπα'},
+ {n:'αυτοκίνητο',open:1,on:'ήταν μέσα σε'},{n:'λεκέ λαδιού',name:'λεκές λαδιού',open:1,on:'πατούσε σε'},{n:'τηλεόραση'},{n:'ράφι'},
+ {n:'δέντρο'},{n:'λουλούδια'},{n:'ξαπλώστρα',open:1,on:'ξάπλωνε σε'},{n:'βαρέλι'},{n:'άγαλμα'},{n:'βιτρίνα'}];
+const OBJ=OBJS.map(o=>o?(o.name||o.n):'');
+const BLK=o=>!!(o&&!OBJS[o].open);
 const MEN=[['Αλέξης','Αλέξη'],['Γιώργος','Γιώργο'],['Νίκος','Νίκο'],['Στέλιος','Στέλιο'],['Πέτρος','Πέτρο'],['Θοδωρής','Θοδωρή'],['Μανώλης','Μανώλη'],['Άρης','Άρη'],['Λευτέρης','Λευτέρη'],['Τάκης','Τάκη']];
 const WOMEN=['Ελένη','Μαρία','Κατερίνα','Δέσποινα','Σοφία','Φωτεινή','Βάσω','Ειρήνη','Ζωή','Νεφέλη'];
 const VICTIMS=[['κ. Μαυρίδης','κ. Μαυρίδη','m'],['κα Ρήγα','κα Ρήγα','f'],['κ. Λάσκαρης','κ. Λάσκαρη','m'],['κα Αργυρού','κα Αργυρού','f'],['κ. Βαρδάκης','κ. Βαρδάκη','m'],['κα Μελά','κα Μελά','f']];
@@ -240,9 +280,10 @@ function build(N,R,ri,shuf){
     const [c,r]=fr[Math.min(i,fr.length-1)];room[c]=r;size[r]++;
   }
   if(size.some(s=>s<2))return null;
-  const obj=Array(C).fill(0).map(()=>{const x=R();return x<.22?3+ri(3):x<.34?1:x<.44?2:0});
-  if(obj.filter(o=>o>=3).length<N)return null; // πάντα αρκετά εμπόδια
-  const open=c=>obj[c]<3;
+  const si=ri(SETTINGS.length),S=SETTINGS[si],OP=S.open||[1,2],BL=S.blk||[3,4,5];
+  const obj=Array(C).fill(0).map(()=>{const x=R();return x<.22?BL[ri(BL.length)]:x<.42?OP[ri(OP.length)]:0});
+  if(obj.filter(BLK).length<N)return null; // πάντα αρκετά εμπόδια
+  const open=c=>!BLK(obj[c]);
   let perm=null;
   for(let t=0;t<300&&!perm;t++){const p=shuf([...Array(N).keys()]);if(p.every((k,r)=>open(r*N+k)))perm=p}
   if(!perm)return null;
@@ -262,7 +303,6 @@ function build(N,R,ri,shuf){
   }
   // αποφυγή ίδιων αρχικών
   const seen=new Set();for(const p of ppl){if(seen.has(p.ini))p.ini=p.n.slice(0,2);seen.add(p.ini)}
-  const si=ri(SETTINGS.length),S=SETTINGS[si];
   const rooms=shuf(S.rooms.slice()).slice(0,N);
   const roles=shuf(S.roles.slice());
   for(let i=1;i<N;i++){const r=roles[i-1],p=ppl[i];p.role=p.g==='m'?r[0]:r[1];p.desc=gx(r[2],p.g);p.motive=gx(r[3],p.g)}
@@ -274,7 +314,8 @@ function build(N,R,ri,shuf){
 function unaryOK(P,cl,c){
   const N=P.N;
   switch(cl.t){
-    case'in':return P.room[c]===cl.r;
+    case'in':case'soloin':case'with':return P.room[c]===cl.r;
+    case'either':return P.room[c]===cl.r||P.room[c]===cl.r2;
     case'nin':return P.room[c]!==cl.r;
     case'on':return P.obj[c]===cl.o;
     case'by':return nbrs(c,N).some(n=>P.room[n]===P.room[c]&&P.obj[n]===cl.o);
@@ -286,18 +327,20 @@ function binOK(P,cl,ca,cb){
   const N=P.N,ra=ca/N|0,rb=cb/N|0;
   switch(cl.t){
     case'same':return P.room[ca]===P.room[cb];
+    case'with':return P.room[ca]===cl.r&&P.room[cb]===cl.r;
     case'diff':return P.room[ca]!==P.room[cb];
     case'up1':return ra===rb-1;
     case'above':return ra<rb;
     case'left':return ca%N<cb%N;
   }
 }
-const UN=new Set(['in','nin','on','by','row','col']),BI=new Set(['same','diff','up1','above','left']);
+const UN=new Set(['in','nin','on','by','row','col','either','soloin','with']),BI=new Set(['same','diff','up1','above','left','with']);
 function globOK(P,cl,pos){
   const cnt=r=>pos.filter(c=>P.room[c]===r).length;
   switch(cl.t){
     case'alone':return P.room[pos[cl.a]]===P.room[pos[cl.b]]&&cnt(P.room[pos[cl.a]])===2;
     case'cnt':return cnt(cl.r)===cl.k;
+    case'solo':case'soloin':return cnt(P.room[pos[cl.a]])===1;
   }
   return true;
 }
@@ -309,11 +352,11 @@ function solve(P,clues,limit){
   const dom=[];
   for(let p=0;p<N;p++){
     const u=clues.filter(c=>UN.has(c.t)&&c.a===p);
-    const d=[];for(let c=0;c<C;c++)if(P.obj[c]<3&&!empty.has(P.room[c])&&u.every(cl=>unaryOK(P,cl,c)))d.push(c);
+    const d=[];for(let c=0;c<C;c++)if(!BLK(P.obj[c])&&!empty.has(P.room[c])&&u.every(cl=>unaryOK(P,cl,c)))d.push(c);
     dom.push(d);
   }
   const order=[...Array(N).keys()].sort((a,b)=>dom[a].length-dom[b].length);
-  const bins=clues.filter(c=>BI.has(c.t)),globs=clues.filter(c=>c.t==='alone'||c.t==='cnt');
+  const bins=clues.filter(c=>BI.has(c.t)),globs=clues.filter(c=>c.t==='alone'||c.t==='cnt'||c.t==='solo'||c.t==='soloin');
   const pos=Array(N).fill(-1),ru=Array(N).fill(0),cu=Array(N).fill(0);
   let count=0,first=null;
   const rec=k=>{
@@ -340,25 +383,28 @@ function solve(P,clues,limit){
 function mentions(cl,p){return cl.a===p||cl.b===p}
 
 function makeClues(P,cfg,R,ri,shuf){
-  // Ένα στοιχείο για κάθε άτομο (και για το θύμα), όπως στις κάρτες υπόπτων.
+  // Ένα στοιχείο για κάθε ύποπτο. Το θύμα δεν έχει δικό του στοιχείο: ήταν μόνο με τον δολοφόνο.
   const {N,room,obj,sol}=P;
   const rowOf=c=>c/N|0,colOf=c=>c%N;
   const usedRooms=[...new Set(room)];
   const cand=[];
-  for(let a=0;a<N;a++){
+  for(let a=1;a<N;a++){
     const c=sol[a],L=[];const add=(cl,w)=>{cl.w=w;L.push(cl)};
     add({t:'in',a,r:room[c]},3);
     usedRooms.filter(r=>r!==room[c]).forEach(r=>add({t:'nin',a,r},.6));
-    if(obj[c]===1||obj[c]===2)add({t:'on',a,o:obj[c]},3);
-    for(const o of [3,4,5])if(nbrs(c,N).some(n=>room[n]===room[c]&&obj[n]===o))add({t:'by',a,o},3);
+    const inR=sol.filter(x=>room[x]===room[c]).length;
+    if(inR===1){add({t:'solo',a},1.6);add({t:'soloin',a,r:room[c]},1.4)}
+    usedRooms.filter(r=>r!==room[c]).forEach(r=>add(R()<.5?{t:'either',a,r:room[c],r2:r}:{t:'either',a,r,r2:room[c]},.5));
+    if(obj[c]&&!BLK(obj[c]))add({t:'on',a,o:obj[c]},3);
+    for(const o of new Set(obj.filter(BLK)))if(nbrs(c,N).some(n=>room[n]===room[c]&&obj[n]===o))add({t:'by',a,o},3);
     add({t:'row',a,k:rowOf(c)},cfg.N>5?.5:.8);
     add({t:'col',a,k:colOf(c)},cfg.N>5?.5:.8);
     for(let b=0;b<N;b++){
       if(a===b)continue;
       const cb=sol[b],same=room[c]===room[cb];
-      if(same&&a&&b)add({t:'same',a,b},1.2);
+      if(same&&b){add({t:'same',a,b},.8);add({t:'with',a,b,r:room[c]},1.2)}
       if(!same)add({t:'diff',a,b},.6);
-      if(same&&a&&b&&sol.filter(x=>room[x]===room[c]).length===2)add({t:'alone',a,b},1.2);
+      if(same&&b&&sol.filter(x=>room[x]===room[c]).length===2)add({t:'alone',a,b},1.2);
       if(rowOf(c)===rowOf(cb)-1)add({t:'up1',a,b},1.5);
       else if(rowOf(c)<rowOf(cb))add({t:'above',a,b},.6);
       if(colOf(c)<colOf(cb))add({t:'left',a,b},.6);
@@ -366,7 +412,7 @@ function makeClues(P,cfg,R,ri,shuf){
     cand.push(L);
   }
   const pickW=L=>{let tot=0;for(const x of L)tot+=x.w;let v=R()*tot;for(const x of L){if((v-=x.w)<=0)return x}return L[L.length-1]};
-  for(let t=0;t<250;t++){
+  for(let t=0;t<400;t++){
     const ch=cand.map(pickW);
     if(solve(P,ch,2).count===1){P.clues=ch.map(({w,...c})=>c);return true}
   }
@@ -387,8 +433,12 @@ function clueHTML(P,cl){
   switch(cl.t){
     case'in':return`${A} ήταν ${rm(P,cl.r)}.`;
     case'nin':return`${A} δεν ήταν ${rm(P,cl.r)}.`;
-    case'on':return cl.o===1?`${A} καθόταν σε <b class="ob">καρέκλα</b>.`:`${A} στεκόταν πάνω σε <b class="ob">χαλί</b>.`;
-    case'by':return`${A} ήταν δίπλα σε <b class="ob">${OBJ[cl.o]}</b>.`;
+    case'on':return`${A} ${OBJS[cl.o].on} <b class="ob">${OBJS[cl.o].n}</b>.`;
+    case'solo':return`${A} ήταν ${P.ppl[cl.a].g==='m'?'μόνος':'μόνη'} ${P.ppl[cl.a].g==='m'?'του':'της'} σε ένα δωμάτιο.`;
+    case'soloin':return`${A} ήταν ${P.ppl[cl.a].g==='m'?'μόνος':'μόνη'} ${rm(P,cl.r)}.`;
+    case'either':return`${A} ήταν ${rm(P,cl.r)} ή ${rm(P,cl.r2)}.`;
+    case'with':return`${A} ήταν με ${acc(P,cl.b)} ${rm(P,cl.r)}.`;
+    case'by':return`${A} ήταν δίπλα σε <b class="ob">${OBJS[cl.o].n}</b>.`;
     case'row':return`${A} ήταν σ${ord(cl.k,N,'σειρά','πάνω','κάτω')}.`;
     case'col':return`${A} ήταν σ${ord(cl.k,N,'στήλη','αριστερά','δεξιά')}.`;
     case'same':return`${A} και ${nom(P,cl.b)} ήταν στο ίδιο δωμάτιο.`;
@@ -407,6 +457,17 @@ const ICON={
  3:'<ellipse cx="16" cy="29" rx="8" ry="2" fill="#0005"/><path d="M16 18C10 16 6 11 7 5c5 1 8 6 9 13z" fill="#3f9b4a"/><path d="M16 18c6-2 10-7 9-13-5 1-8 6-9 13z" fill="#5cc062"/><path d="M16 18c-2-5-1-11 3-15 2 5 1 11-3 15z" fill="#7fd86b"/><path d="M16 18C14 13 10 10 6 11" stroke="#2e7a37" stroke-width="1" fill="none"/><path d="M9 18h14l-2 11H11z" fill="#c8693a"/><rect x="8" y="17" width="16" height="3" rx="1" fill="#e2824d"/><path d="M11 23h10" stroke="#a9532c" stroke-width="1"/>',
  4:'<ellipse cx="16" cy="29" rx="12" ry="2" fill="#0005"/><rect x="5" y="15" width="2.5" height="13" rx="1" fill="#6b4024"/><rect x="24.5" y="15" width="2.5" height="13" rx="1" fill="#6b4024"/><rect x="2" y="12" width="28" height="4" rx="1.5" fill="#b77843"/><path d="M3 12h26v5l-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2L3 17z" fill="#f2ead9"/><path d="M3 15.5h26" stroke="#d9c9a8" stroke-width=".8"/><rect x="11" y="7" width="5" height="5" rx="1" fill="#f7f3ea"/><path d="M16 8.5h1.5a1.3 1.3 0 010 2.6H16" stroke="#f7f3ea" stroke-width="1" fill="none"/><path d="M12.5 5.5c0-1 1-1 1-2M14.5 5.5c0-1 1-1 1-2" stroke="#ffffff99" stroke-width=".8" fill="none"/><path d="M21 12V8c0-1.5 3-1.5 3 0v4z" fill="#5e8fd6"/><circle cx="22.5" cy="6.5" r="1.6" fill="#ff7aa0"/>',
  5:'<ellipse cx="16" cy="30" rx="11" ry="1.6" fill="#0005"/><path d="M5 5h22l-1 -2H6z" fill="#5a331b"/><rect x="5" y="5" width="22" height="23" rx="1" fill="#7a4a2b"/><rect x="7" y="7" width="8.5" height="19" rx=".8" fill="#935a34"/><rect x="16.5" y="7" width="8.5" height="19" rx=".8" fill="#935a34"/><rect x="8.5" y="9" width="5.5" height="7" rx=".5" fill="#a9693f"/><rect x="18" y="9" width="5.5" height="7" rx=".5" fill="#a9693f"/><rect x="8.5" y="17.5" width="5.5" height="7" rx=".5" fill="#a9693f"/><rect x="18" y="17.5" width="5.5" height="7" rx=".5" fill="#a9693f"/><circle cx="14.5" cy="16.5" r="1" fill="#f2c14e"/><circle cx="17.5" cy="16.5" r="1" fill="#f2c14e"/><rect x="6" y="28" width="2" height="2" fill="#4a2a16"/><rect x="24" y="28" width="2" height="2" fill="#4a2a16"/>'
+,
+ 6:'<ellipse cx="16" cy="27" rx="14" ry="2" fill="#0005"/><path d="M3 21v-4l3-1 3-5h12l4 5 4 1v4z" fill="#3d7bd9"/><path d="M10 12h5v4H8zM17 12h4l3 4h-7z" fill="#bfe3ff"/><rect x="3" y="18" width="26" height="2" fill="#2a5ca8"/><circle cx="9" cy="22" r="3" fill="#222"/><circle cx="23" cy="22" r="3" fill="#222"/><circle cx="9" cy="22" r="1.2" fill="#aaa"/><circle cx="23" cy="22" r="1.2" fill="#aaa"/><rect x="27" y="17" width="2" height="2" fill="#ffd34a"/>',
+ 7:'<path d="M4 18c0-4 5-6 9-5 3-3 9-3 11 0 4 0 6 3 4 6-1 3-6 4-10 3-3 2-9 2-11 0-2 0-3-2-3-4z" fill="#141414"/><path d="M9 16c3-1 6-1 8 0M18 15c2-1 4 0 5 1" stroke="#7d6bd6" stroke-width="1.2" fill="none" opacity=".9"/><path d="M11 20c3 1 7 1 10-1" stroke="#3cc1b0" stroke-width="1.2" fill="none" opacity=".8"/><ellipse cx="27" cy="24" rx="1.6" ry="1" fill="#141414"/><ellipse cx="6" cy="23" rx="1.2" ry=".8" fill="#141414"/>',
+ 8:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><rect x="4" y="6" width="24" height="16" rx="2" fill="#2b2b33"/><rect x="6" y="8" width="20" height="12" rx="1" fill="#4fa3d1"/><path d="M6 17l6-5 5 4 4-3 5 4v3H6z" fill="#3d8a4a"/><rect x="12" y="22" width="8" height="2" fill="#2b2b33"/><rect x="9" y="24" width="14" height="2" rx="1" fill="#444"/>',
+ 9:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><rect x="6" y="3" width="20" height="25" rx="1" fill="#7a4a2b"/><rect x="8" y="5" width="16" height="6" fill="#4a2a16"/><rect x="8" y="13" width="16" height="6" fill="#4a2a16"/><rect x="8" y="21" width="16" height="5" fill="#4a2a16"/><path d="M9 11V6h2v5zM12 11V7h2v4zM15 11V5h1.5v6zM18 11l2-5 1.5.5-2 4.5z" fill="#e05a47"/><path d="M9 19v-5h2v5zM12 19v-4h3v4zM17 19v-5h2v5zM20 19v-3h3v3z" fill="#5aa0e0"/><path d="M9 26v-4h3v4zM13 26v-3h2v3zM18 26v-4h4v4z" fill="#f2c14e"/>',
+ 10:'<ellipse cx="16" cy="30" rx="8" ry="1.6" fill="#0005"/><rect x="14" y="22" width="4" height="8" fill="#7a4a2b"/><circle cx="16" cy="13" r="10" fill="#3f9b4a"/><circle cx="11" cy="15" r="6" fill="#35873f"/><circle cx="21" cy="15" r="6" fill="#4cae55"/><circle cx="16" cy="9" r="6" fill="#5cc062"/><circle cx="19" cy="8" r="1.5" fill="#e04848"/><circle cx="11" cy="13" r="1.5" fill="#e04848"/>',
+ 11:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><path d="M6 22c0-6 20-6 20 0v5H6z" fill="#3f9b4a"/><g fill="#ff6f9c"><circle cx="9" cy="17" r="3"/><circle cx="23" cy="17" r="3"/></g><g fill="#ffd34a"><circle cx="16" cy="14" r="3.4"/></g><g fill="#c79bff"><circle cx="12" cy="11" r="2.6"/><circle cx="20" cy="11" r="2.6"/></g><g fill="#fff8"><circle cx="9" cy="17" r="1"/><circle cx="23" cy="17" r="1"/><circle cx="16" cy="14" r="1.2"/></g>',
+ 12:'<ellipse cx="16" cy="28" rx="13" ry="2" fill="#0005"/><path d="M3 22l18-1 8-9 1.5 1-8 10H3z" fill="#f2f2f2"/><path d="M4 22h18l7.5-9.5" stroke="#3aa6c9" stroke-width="2" fill="none"/><path d="M6 23v4M20 23v4" stroke="#9a9a9a" stroke-width="1.6"/><path d="M8 21h2M12 21h2M16 21h2" stroke="#3aa6c9" stroke-width="1.2"/>',
+ 13:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><path d="M8 4h16c2 8 2 16 0 24H8C6 20 6 12 8 4z" fill="#9a5b30"/><path d="M7 9h18M6.6 23h18.8" stroke="#555" stroke-width="2"/><path d="M12 4c-1 8-1 16 0 24M20 4c1 8 1 16 0 24" stroke="#7a4421" stroke-width="1"/><circle cx="16" cy="16" r="2" fill="#5a3218"/>',
+ 14:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><rect x="9" y="24" width="14" height="5" fill="#d9d2c5"/><rect x="11" y="22" width="10" height="2" fill="#c4bba9"/><circle cx="16" cy="6" r="3.5" fill="#ece6da"/><path d="M12 10h8l1 12h-10z" fill="#ece6da"/><path d="M12 10l-3 6 2 1 2-4M20 10l3 6-2 1-2-4" fill="#e1d9ca"/><path d="M13 14h6M13 18h6" stroke="#cfc6b4" stroke-width=".8"/>',
+ 15:'<ellipse cx="16" cy="29" rx="11" ry="2" fill="#0005"/><rect x="5" y="16" width="22" height="12" fill="#6b4024"/><rect x="5" y="5" width="22" height="12" rx="1" fill="#bfe3ff" opacity=".55" stroke="#e8f6ff" stroke-width="1.2"/><path d="M8 7l4 4M20 7l3 3" stroke="#fff" stroke-width="1" opacity=".8"/><path d="M12 15c0-4 2-6 4-6s4 2 4 6z" fill="#f2c14e"/><path d="M14 15v-3h4v3" fill="#e0a83a"/>'
 };
 const $=i=>document.getElementById(i);
 const KEY='enochos-v1';
@@ -422,7 +483,7 @@ function open(lvl,num){
   store.lvl=lvl;store.lv[lvl].num=num;
   P=generate(lvl,num);
   const g=store.lv[lvl].g;
-  G=g&&g.num===num&&g.ver===4&&g.pos&&g.pos.length===P.N?g:Object.assign(fresh(),{num,ver:4});
+  G=g&&g.num===num&&g.ver===5&&g.pos&&g.pos.length===P.N?g:Object.assign(fresh(),{num,ver:5});
   store.lv[lvl].g=G;
   hist=[];sel=1;focus=-1;$('msg').textContent='';
   save();render();
@@ -451,7 +512,7 @@ function render(){
     const cls=['cell'];
     if(r===0||P.room[c-N]!==rm)cls.push('bt');if(r===N-1||P.room[c+N]!==rm)cls.push('bb');
     if(k===0||P.room[c-1]!==rm)cls.push('bl');if(k===N-1||P.room[c+1]!==rm)cls.push('br');
-    if(P.obj[c]>=3)cls.push('blk');
+    if(BLK(P.obj[c]))cls.push('blk');
     const p=cellAt(c);
     if(p<0&&(usedR.has(r)||usedC.has(k)))cls.push('dim');
     if(c===focus)cls.push('sel');
@@ -463,22 +524,22 @@ function render(){
       inner+=`<span class="tok${pp.v?' v':''}${bad?' bad':''}${G.hint.includes(p)?' hint':''}" style="--c:${pp.col}">${esc(pp.ini)}</span>`;
     }else if(G.x.includes(c))inner+='<span class="x">✕</span>';
     const lab=`${R[0]}, σειρά ${r+1}, στήλη ${k+1}${P.obj[c]?', '+OBJ[P.obj[c]]:''}${p>=0?', '+P.ppl[p].n:''}`;
-    h+=`<button class="${cls.join(' ')}" style="--h:${HUES[rm]}" data-c="${c}" aria-label="${esc(lab)}"${P.obj[c]>=3?' aria-disabled="true"':''}>${inner}</button>`;
+    h+=`<button class="${cls.join(' ')}" style="--h:${HUES[rm]}" data-c="${c}" aria-label="${esc(lab)}"${BLK(P.obj[c])?' aria-disabled="true"':''}>${inner}</button>`;
   }
   b.innerHTML=h;
   // παλέτα
   const order=[...Array(N).keys()].slice(1).concat(0);
   $('pal').innerHTML=order.map(i=>{const p=P.ppl[i];return`<button data-p="${i}" aria-pressed="${sel===i}" class="${G.pos[i]>=0?'placed':''}"><span class="tok${p.v?' v':''}" style="--c:${p.col}">${esc(p.ini)}</span>${esc(p.n)}${p.v?' (θύμα)':''}</button>`}).join('')+`<button data-p="x" class="xb" aria-pressed="${sel==='x'}" aria-label="Σημείωση ✕">✕</button>`;
   // στοιχεία
-  $('clues').innerHTML=order.map(p=>{const i=P.clues.findIndex(cl=>cl.a===p),pp=P.ppl[p];return`<li class="${G.done.includes(i)?'done':''}"><button data-k="${i}"><span class="tok${pp.v?' v':''}" style="--c:${pp.col}">${esc(pp.ini)}</span><span><span class="who">${esc(pp.n)}, ${esc(pp.role)}${pp.desc?'. '+esc(pp.desc):''}</span>${clueHTML(P,P.clues[i])}</span></button></li>`}).join('')+`<li><button disabled><span class="n">★</span><span>Ο δολοφόνος ήταν ο μόνος ύποπτος στο ίδιο δωμάτιο με ${acc(P,0)}.</span></button></li>`;
-  $('legend').innerHTML=[1,2,3,4,5].map(o=>`<span><svg viewBox="0 0 32 32">${ICON[o]}</svg>${OBJ[o][0].toUpperCase()+OBJ[o].slice(1)}${o>=3?' (εμπόδιο)':''}</span>`).join('');
+  $('clues').innerHTML=order.map(p=>{const i=P.clues.findIndex(cl=>cl.a===p),pp=P.ppl[p];if(pp.v)return`<li><button disabled><span class="tok v" style="--c:${pp.col}">${esc(pp.ini)}</span><span><span class="who">${esc(pp.n)}, ${esc(pp.role)}</span><b>Το θύμα.</b> Ήταν ${pp.g==='m'?'μόνος':'μόνη'} με τον δολοφόνο.</span></button></li>`;return`<li class="${G.done.includes(i)?'done':''}"><button data-k="${i}"><span class="tok${pp.v?' v':''}" style="--c:${pp.col}">${esc(pp.ini)}</span><span><span class="who">${esc(pp.n)}, ${esc(pp.role)}${pp.desc?'. '+esc(pp.desc):''}</span>${clueHTML(P,P.clues[i])}</span></button></li>`}).join('');
+  $('legend').innerHTML=[...new Set(P.obj.filter(o=>o))].sort((x,y)=>BLK(x)-BLK(y)).map(o=>`<span><svg viewBox="0 0 32 32">${ICON[o]}</svg>${OBJ[o][0].toUpperCase()+OBJ[o].slice(1)}${BLK(o)?' (εμπόδιο)':''}</span>`).join('');
   showInfo();
 }
 
 function showInfo(){
   if(focus<0){$('info').textContent=sel==='x'?'Πάτα τετράγωνα για να βάλεις ή να βγάλεις ✕.':`Επιλεγμένο: ${P.ppl[sel].n}. Πάτα ένα τετράγωνο για να το τοποθετήσεις.`;return}
   const c=focus,R=P.rooms[P.room[c]],o=P.obj[c];
-  $('info').textContent=`${R[0]} · σειρά ${(c/P.N|0)+1}, στήλη ${c%P.N+1}${o?' · '+OBJ[o]+(o>=3?' (δεν πατιέται)':''):''}`;
+  $('info').textContent=`${R[0]} · σειρά ${(c/P.N|0)+1}, στήλη ${c%P.N+1}${o?' · '+OBJ[o]+(BLK(o)?' (δεν πατιέται)':''):''}`;
 }
 
 function snap(){hist.push(JSON.stringify({pos:G.pos,x:G.x}));if(hist.length>200)hist.shift()}
@@ -487,7 +548,7 @@ function tap(c){
   focus=c;
   if(G.solved){render();return}
   const p=cellAt(c);
-  if(P.obj[c]>=3){render();return}
+  if(BLK(P.obj[c])){render();return}
   snap();
   if(sel==='x'){
     if(p<0){const i=G.x.indexOf(c);i<0?G.x.push(c):G.x.splice(i,1)}
