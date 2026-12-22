@@ -91,6 +91,12 @@ details li{margin:4px 0}
 .cases em{font-style:normal;font-size:13px;color:var(--dim)}
 .cases .s1 em,.cases .s2 em{color:#ffc94a}.cases .s3 em{color:#b6e36b}
 .cases .cur{outline:2px solid var(--acc)}
+.who-b{border:1px solid #ffffff33;background:#ffffff12;border-radius:999px;padding:6px 12px;min-height:36px;font-weight:700;color:var(--ink);margin-right:6px}
+.who-b::after{content:" ▾"}
+.prow{display:flex;gap:6px}.prow button[data-sw]{flex:1;width:auto}.cases .pdel{display:block;width:auto;flex:none;text-align:center;border:0;border-radius:10px;background:#ff3d5a22;color:#ff9fb0;padding:0 12px;min-height:44px;font-weight:600;font-size:14px}
+.padd{margin:12px 0}.padd label{display:block;font-weight:600;margin-bottom:4px}.padd div{display:flex;gap:6px}
+.padd input{flex:1;font:inherit;font-size:16px;padding:8px 12px;min-height:44px;border-radius:10px;border:1px solid #ffffff33;background:#00000033;color:var(--ink)}
+.padd button{border:0;border-radius:10px;padding:0 14px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg)}
 #dlg p{margin:6px 0 12px}
 #msg{min-height:22px;font-weight:600;margin:8px 0 0}
 #msg.ok{color:#b6e36b}#msg.no{color:#ff9fb0}
@@ -98,7 +104,7 @@ details li{margin:4px 0}
 </head>
 <body>
 <header><div class="hw">
-  <div><h1>Ο Ένοχος</h1><div class="sub" id="sub">Υπόθεση</div></div>
+  <div><h1>Ο Ένοχος</h1><div class="sub"><button id="who" class="who-b" aria-label="Αλλαγή παίκτη">Παίκτης</button> <span id="sub">Υπόθεση</span></div></div>
   <div class="lv" role="group" aria-label="Δυσκολία">
     <button id="lv-e" data-l="e">Εύκολο 4×4</button><button id="lv-m" data-l="m">Μέτριο 5×5</button><button id="lv-h" data-l="h">Δύσκολο 6×6</button>
   </div>
@@ -616,11 +622,18 @@ const ICON={
 };
 const $=i=>document.getElementById(i);
 const KEY='enochos-v1';
-let store={lvl:'e',lv:{e:{num:1},m:{num:1},h:{num:1}},wins:{e:0,m:0,h:0}};
+const blank=()=>({lvl:'e',lv:{e:{num:1},m:{num:1},h:{num:1}},wins:{e:0,m:0,h:0}});
+let store=blank();
+// Προφίλ παικτών: το καθένα έχει τη δική του πρόοδο στη συσκευή. Το πρώτο κρατάει την παλιά πρόοδο.
+const PKEY='enochos-profiles';
+let prof={cur:'p1',list:[{id:'p1',name:'Παίκτης 1'}]};
+const skey=()=>prof.cur==='p1'?KEY:KEY+'-'+prof.cur;
+function loadProf(){try{const s=JSON.parse(localStorage.getItem(PKEY));if(s&&s.list&&s.list.length)prof=s}catch(e){}}
+function saveProf(){try{localStorage.setItem(PKEY,JSON.stringify(prof))}catch(e){}}
 let P=null,G=null,sel=1,hist=[],focus=-1,tick=null;
 
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.lv)store=s}catch(e){}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function load(){store=blank();try{const s=JSON.parse(localStorage.getItem(skey()));if(s&&s.lv)store=s}catch(e){}}
+function save(){try{localStorage.setItem(skey(),JSON.stringify(store))}catch(e){}}
 
 function fresh(){return{pos:Array(P.N).fill(-1),x:[],done:[],hint:[],t:0,solved:false,acc:false}}
 
@@ -642,6 +655,7 @@ function cellAt(c){return G.pos.indexOf(c)}
 function render(){
   const N=P.N,lv=LEVELS[P.lvl];
   document.querySelectorAll('.lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===P.lvl));
+  $('who').textContent=(prof.list.find(x=>x.id===prof.cur)||{}).name||'Παίκτης';
   $('sub').textContent=`Υπόθεση #${P.num} · ${lv.name} · Λύσεις: ${store.wins[P.lvl]||0}`;
   const v=P.ppl[0];
   const S=SETTINGS[P.set];
@@ -749,6 +763,26 @@ function catalog(l,count){
   const cur=$('dlgb').querySelector('.cur');cur&&cur.scrollIntoView({block:'center'});
 }
 
+
+// ---- Προφίλ ----
+function profiles(msg){
+  dlg(`<h2>Παίκτες</h2><p class="tip">Κάθε παίκτης έχει τις δικές του λυμένες υποθέσεις σε αυτή τη συσκευή.</p>
+  <ul class="cases">${prof.list.map(x=>`<li class="prow"><button data-sw="${x.id}" class="${x.id===prof.cur?'cur':''}"><b>${x.id===prof.cur?'●':'○'}</b><span>${esc(x.name)}</span><em>${solvedCount(x.id)} λυμένες</em></button>${prof.list.length>1?`<button class="pdel" data-del="${x.id}" aria-label="Διαγραφή ${esc(x.name)}">Διαγραφή</button>`:''}</li>`).join('')}</ul>
+  <form id="pform" class="padd"><label for="pname">Νέος παίκτης</label><div><input id="pname" maxlength="20" placeholder="Όνομα" autocomplete="off"><button type="button" id="padd" class="go">Προσθήκη</button></div></form>
+  ${msg?`<p class="tip">${esc(msg)}</p>`:''}<div class="tools"><button id="dclose">Κλείσιμο</button></div>`);
+  $('pform').onsubmit=e=>{e.preventDefault();const v=$('pname').value.trim();if(v)addProf(v)};
+}
+function solvedCount(id){let s;try{s=id===prof.cur?store:JSON.parse(localStorage.getItem(id==='p1'?KEY:KEY+'-'+id))}catch(e){}if(!s)return 0;return Object.values(s.cases||{}).filter(g=>g&&g.acc).length}
+function switchTo(id){if(id===prof.cur)return;save();prof.cur=id;saveProf();load();open(store.lvl,store.lv[store.lvl].num)}
+function addProf(name){const id='p'+Date.now().toString(36);prof.list.push({id,name});saveProf();switchTo(id);close()}
+function removeProf(id){
+  if(prof.list.length<2)return;
+  try{localStorage.removeItem(id==='p1'?KEY:KEY+'-'+id)}catch(e){}
+  prof.list=prof.list.filter(x=>x.id!==id);
+  if(prof.cur===id){prof.cur=prof.list[0].id;saveProf();load();open(store.lvl,store.lv[store.lvl].num)}else saveProf();
+  profiles('Ο παίκτης διαγράφηκε.');
+}
+
 function fmt(t){return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
 
 function bind(){
@@ -760,6 +794,7 @@ function bind(){
   $('clear').onclick=()=>{if(G.solved)return;snap();G.pos=G.pos.map(()=>-1);G.x=[];G.hint=[];$('msg').textContent='';save();render()};
   $('new').onclick=()=>open(P.lvl,nextNum(P.lvl,P.num));
   $('all').onclick=()=>catalog(P.lvl);
+  $('who').onclick=()=>profiles();
   $('check').onclick=()=>{
     if(G.solved){accuse();return}
     const wrong=G.pos.filter((c,i)=>c>=0&&c!==P.sol[i]).length,placed=G.pos.filter(c=>c>=0).length;
@@ -781,6 +816,9 @@ function bind(){
     if(e.target.id==='dlg'||e.target.id==='dclose')return close();
     if(e.target.id==='dnew'){close();open(P.lvl,nextNum(P.lvl,P.num));return}
     const o=e.target.closest('[data-open]');if(o){close();open(o.dataset.l,+o.dataset.open);return}
+    const sw=e.target.closest('[data-sw]');if(sw){switchTo(sw.dataset.sw);close();return}
+    const del=e.target.closest('[data-del]');if(del){if(del.dataset.sure){removeProf(del.dataset.del)}else{del.dataset.sure=1;del.textContent='Πάτα ξανά για διαγραφή'}return}
+    if(e.target.id==='padd'){const v=$('pname').value.trim();if(v)addProf(v);return}
     const t=e.target.closest('[data-cat]');if(t){catalog(t.dataset.cat,+(t.dataset.more||0));return}
     const b=e.target.closest('[data-acc]');if(b)verdict(+b.dataset.acc);
   });
@@ -789,7 +827,7 @@ function bind(){
 }
 
 function start(d){
-  load();
+  loadProf();load();
   if(d&&d.lv)store=d;
   bind();
   window.claude?.hot?.snapshot?.(state);
