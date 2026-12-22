@@ -84,7 +84,13 @@ details li{margin:4px 0}
 .stat{font-variant-numeric:tabular-nums}
 #dlg{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:16px;z-index:9}
 #dlg.on{display:grid}
-#dlg>div{background:var(--bg2);border:2px solid var(--acc);border-radius:16px;padding:20px;max-width:420px;width:100%}
+#dlg>div{background:var(--bg2);border:2px solid var(--acc);border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto}
+.cat{margin:4px 0 8px;flex-wrap:wrap}.cat button{font-size:14px}
+.cases{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.cases button{width:100%;display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;border:0;border-radius:10px;padding:8px 12px;min-height:44px;background:#ffffff0d;font-size:15px}
+.cases em{font-style:normal;font-size:13px;color:var(--dim)}
+.cases .s1 em,.cases .s2 em{color:#ffc94a}.cases .s3 em{color:#b6e36b}
+.cases .cur{outline:2px solid var(--acc)}
 #dlg p{margin:6px 0 12px}
 #msg{min-height:22px;font-weight:600;margin:8px 0 0}
 #msg.ok{color:#b6e36b}#msg.no{color:#ff9fb0}
@@ -105,7 +111,7 @@ details li{margin:4px 0}
   <p class="info" id="info">Διάλεξε πρόσωπο και πάτα ένα τετράγωνο.</p>
   <div class="pal" id="pal"></div>
   <div class="tools">
-    <button id="undo">Αναίρεση</button><button id="hint">Βοήθεια</button><button id="check">Έλεγχος</button><button id="clear">Καθαρισμός</button><button id="new" class="go">Νέα υπόθεση</button>
+    <button id="all">Όλες οι υποθέσεις</button><button id="undo">Αναίρεση</button><button id="hint">Βοήθεια</button><button id="check">Έλεγχος</button><button id="clear">Καθαρισμός</button><button id="new" class="go">Νέα υπόθεση</button>
   </div>
   <p id="msg" role="status"></p>
 </section>
@@ -259,13 +265,16 @@ const LEVELS={e:{N:4,name:'Εύκολο',maxLv:4,minSteps:3},m:{N:5,name:'Μέτ
 
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
+// Το σκηνικό κάθε υπόθεσης βγαίνει κατευθείαν από τον αριθμό της, ώστε η λίστα να το ξέρει χωρίς να φτιάξει τον γρίφο.
+function caseSetting(lvl,num){return Math.floor(mulberry(num*31+lvl.charCodeAt(0)*977+7)()*SETTINGS.length)}
 function generate(lvl,num){
+  const si=caseSetting(lvl,num);
   const cfg=LEVELS[lvl];
   const R=mulberry(num*7919+lvl.charCodeAt(0)*104729+13);
   const ri=n=>Math.floor(R()*n);
   const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
   for(let t=0;t<300;t++){
-    const P=build(cfg.N,R,ri,shuf);
+    const P=build(cfg.N,R,ri,shuf,si);
     if(P&&makeClues(P,cfg,R,ri,shuf)){P.lvl=lvl;P.num=num;return P}
   }
   return null;
@@ -302,12 +311,12 @@ function rectRooms(N,k,R,ri){
   return {room,k:rs.length};
 }
 
-function build(N,R,ri,shuf){
+function build(N,R,ri,shuf,si){
   const C=N*N;
   const want={4:[2,3],5:[3,4],6:[4,5]}[N];
   const {room,k}=rectRooms(N,want[0]+ri(2),R,ri);
   if(k<want[0])return null;
-  const si=ri(SETTINGS.length),S=SETTINGS[si];
+  const S=SETTINGS[si];
   const rooms=shuf(S.rooms.slice()).slice(0,k);
   // έπιπλα ανά δωμάτιο, κυρίως στους τοίχους
   const obj=Array(C).fill(0);
@@ -618,9 +627,10 @@ function fresh(){return{pos:Array(P.N).fill(-1),x:[],done:[],hint:[],t:0,solved:
 function open(lvl,num){
   store.lvl=lvl;store.lv[lvl].num=num;
   P=generate(lvl,num);
-  const g=store.lv[lvl].g;
-  G=g&&g.num===num&&g.ver===6&&g.pos&&g.pos.length===P.N?g:Object.assign(fresh(),{num,ver:6});
-  store.lv[lvl].g=G;
+  store.cases=store.cases||{};
+  const key=lvl+num,g=store.cases[key];
+  G=g&&g.ver===7&&g.pos&&g.pos.length===P.N?g:Object.assign(fresh(),{num,ver:7});
+  store.cases[key]=G;
   hist=[];sel=1;focus=-1;$('msg').textContent='';
   save();render();
 }
@@ -721,6 +731,24 @@ function verdict(i){
   render();
 }
 
+
+// ---- Λίστα με όλες τις υποθέσεις ----
+function status(l,n){const g=(store.cases||{})[l+n];if(!g||g.ver!==7)return 0;if(g.acc)return 3;if(g.solved)return 2;return g.pos.some(c=>c>=0)?1:0}
+function nextNum(l,n){let k=n+1;while(status(l,k)===3)k++;return k}
+function catalog(l,count){
+  const touched=Object.keys(store.cases||{}).filter(k=>k[0]===l).map(k=>+k.slice(1));
+  const max=Math.max(30,count||0,...touched.map(n=>Math.ceil((n+5)/10)*10));
+  const ST=['Νέα','Σε εξέλιξη','Σε εξέλιξη','Λυμένη ✓'];
+  const done=[...Array(max)].filter((_,i)=>status(l,i+1)===3).length;
+  dlg(`<h2>Όλες οι υποθέσεις</h2>
+  <div class="lv cat" role="group" aria-label="Δυσκολία">${Object.entries(LEVELS).map(([k,v])=>`<button data-cat="${k}" aria-pressed="${k===l}">${v.name} ${v.N}×${v.N}</button>`).join('')}</div>
+  <p class="tip">Λυμένες: ${done} από ${max}. Πάτα μια υπόθεση για να την ανοίξεις.</p>
+  <ul class="cases">${[...Array(max)].map((_,i)=>{const n=i+1,s=status(l,n),S=SETTINGS[caseSetting(l,n)];
+    return`<li><button data-open="${n}" data-l="${l}" class="s${s}${P.lvl===l&&P.num===n?' cur':''}"><b>#${n}</b><span>${esc(S.t)}</span><em>${ST[s]}</em></button></li>`}).join('')}</ul>
+  <div class="tools"><button data-cat="${l}" data-more="${max+30}">Περισσότερες</button><button id="dclose">Κλείσιμο</button></div>`);
+  const cur=$('dlgb').querySelector('.cur');cur&&cur.scrollIntoView({block:'center'});
+}
+
 function fmt(t){return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
 
 function bind(){
@@ -730,7 +758,8 @@ function bind(){
   document.querySelector('.lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.l,store.lv[b.dataset.l].num)});
   $('undo').onclick=()=>{const s=hist.pop();if(!s||G.solved)return;Object.assign(G,JSON.parse(s));save();render()};
   $('clear').onclick=()=>{if(G.solved)return;snap();G.pos=G.pos.map(()=>-1);G.x=[];G.hint=[];$('msg').textContent='';save();render()};
-  $('new').onclick=()=>{store.lv[P.lvl].g=null;open(P.lvl,P.num+1)};
+  $('new').onclick=()=>open(P.lvl,nextNum(P.lvl,P.num));
+  $('all').onclick=()=>catalog(P.lvl);
   $('check').onclick=()=>{
     if(G.solved){accuse();return}
     const wrong=G.pos.filter((c,i)=>c>=0&&c!==P.sol[i]).length,placed=G.pos.filter(c=>c>=0).length;
@@ -750,7 +779,9 @@ function bind(){
   };
   $('dlg').addEventListener('click',e=>{
     if(e.target.id==='dlg'||e.target.id==='dclose')return close();
-    if(e.target.id==='dnew'){close();store.lv[P.lvl].g=null;open(P.lvl,P.num+1);return}
+    if(e.target.id==='dnew'){close();open(P.lvl,nextNum(P.lvl,P.num));return}
+    const o=e.target.closest('[data-open]');if(o){close();open(o.dataset.l,+o.dataset.open);return}
+    const t=e.target.closest('[data-cat]');if(t){catalog(t.dataset.cat,+(t.dataset.more||0));return}
     const b=e.target.closest('[data-acc]');if(b)verdict(+b.dataset.acc);
   });
   addEventListener('keydown',e=>{if(e.key==='Escape')close()});
