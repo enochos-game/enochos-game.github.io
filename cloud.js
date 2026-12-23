@@ -1,7 +1,7 @@
 // Λογαριασμοί και συγχρονισμός προόδου με το Firebase.
 // Η πρόοδος μένει πάντα και στη συσκευή, οπότε το παιχνίδι παίζει και χωρίς ίντερνετ.
 // Όταν υπάρχει σύνδεση, η πρόοδος του συνδεδεμένου παίκτη ενώνεται με αυτή του λογαριασμού.
-import config from './firebase-config.js';
+import config from './firebase-config.js?v=16';
 
 const V = './vendor/firebase/';
 const box = { el: null, msg: '', err: '' };
