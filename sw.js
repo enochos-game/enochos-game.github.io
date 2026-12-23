@@ -1,5 +1,5 @@
 // Αποθηκεύει την εφαρμογή για να παίζει και χωρίς ίντερνετ.
-const CACHE = 'enochos-v17';
+const CACHE = 'enochos-v18';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'cloud.js', 'firebase-config.js', 'icons/lens-192.png', 'icons/lens-512.png', 'icons/lens-180.png'];
 const FONTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 

@@ -644,7 +644,7 @@ const curProf=()=>prof.list.find(x=>x.id===prof.cur);
 
 function fresh(){return{pos:Array(P.N).fill(-1),x:[],done:[],hint:[],t:0,solved:false,acc:false}}
 
-function open(lvl,num){
+function openCase(lvl,num){
   store.lvl=lvl;store.lv[lvl].num=num;
   P=generate(lvl,num);
   store.cases=store.cases||{};
@@ -784,14 +784,14 @@ function profiles(msg,renId){
   if(ren){const f=$('rname');f.focus();f.select();$('rform').onsubmit=e=>{e.preventDefault();renameProf(ren.id,f.value)}}
 }
 function solvedCount(id){let s;try{s=id===prof.cur?store:JSON.parse(localStorage.getItem(id==='p1'?KEY:KEY+'-'+id))}catch(e){}if(!s)return 0;return Object.values(s.cases||{}).filter(g=>g&&g.acc).length}
-function switchTo(id){if(id===prof.cur)return;save();prof.cur=id;saveProf();load();open(store.lvl,store.lv[store.lvl].num)}
+function switchTo(id){if(id===prof.cur)return;save();prof.cur=id;saveProf();load();openCase(store.lvl,store.lv[store.lvl].num)}
 function addProf(name){const id='p'+Date.now().toString(36);prof.list.push({id,name});saveProf();switchTo(id);close()}
 function renameProf(id,v){v=v.trim();const x=prof.list.find(p=>p.id===id);if(!v||!x)return;x.name=v;saveProf();render();profiles('Το όνομα άλλαξε.')}
 function removeProf(id){
   if(prof.list.length<2)return;
   try{localStorage.removeItem(id==='p1'?KEY:KEY+'-'+id)}catch(e){}
   prof.list=prof.list.filter(x=>x.id!==id);
-  if(prof.cur===id){prof.cur=prof.list[0].id;saveProf();load();open(store.lvl,store.lv[store.lvl].num)}else saveProf();
+  if(prof.cur===id){prof.cur=prof.list[0].id;saveProf();load();openCase(store.lvl,store.lv[store.lvl].num)}else saveProf();
   profiles('Ο παίκτης διαγράφηκε.');
 }
 
@@ -810,7 +810,7 @@ window.ENOCHOS={
     return p;
   },
   // βάζει την ενωμένη πρόοδο και ξανανοίγει την τωρινή υπόθεση
-  apply(s){if(!s||!s.lv)return;store=fill(s);save();open(store.lvl,store.lv[store.lvl].num)},
+  apply(s){if(!s||!s.lv)return;store=fill(s);save();openCase(store.lvl,store.lv[store.lvl].num)},
   refresh(){if($('dlg').classList.contains('on')&&$('cloudbox'))window.ENOCHOS_CLOUD?.render($('cloudbox'));render()}
 };
 
@@ -820,10 +820,10 @@ function bind(){
   $('board').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)tap(+b.dataset.c)});
   $('pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.p==='x'?'x':+b.dataset.p;focus=-1;render()});
   $('clues').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=+b.dataset.k,i=G.done.indexOf(k);i<0?G.done.push(k):G.done.splice(i,1);save();render()});
-  document.querySelector('.lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(b.dataset.l,store.lv[b.dataset.l].num)});
+  document.querySelector('.lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openCase(b.dataset.l,store.lv[b.dataset.l].num)});
   $('undo').onclick=()=>{const s=hist.pop();if(!s||G.solved)return;Object.assign(G,JSON.parse(s));save();render()};
   $('clear').onclick=()=>{if(G.solved)return;snap();G.pos=G.pos.map(()=>-1);G.x=[];G.hint=[];$('msg').textContent='';save();render()};
-  $('new').onclick=()=>open(P.lvl,nextNum(P.lvl,P.num));
+  $('new').onclick=()=>openCase(P.lvl,nextNum(P.lvl,P.num));
   $('all').onclick=()=>catalog(P.lvl);
   $('who').onclick=()=>profiles();
   $('check').onclick=()=>{
@@ -845,8 +845,8 @@ function bind(){
   };
   $('dlg').addEventListener('click',e=>{
     if(e.target.id==='dlg'||e.target.id==='dclose')return close();
-    if(e.target.id==='dnew'){close();open(P.lvl,nextNum(P.lvl,P.num));return}
-    const o=e.target.closest('[data-open]');if(o){close();open(o.dataset.l,+o.dataset.open);return}
+    if(e.target.id==='dnew'){close();openCase(P.lvl,nextNum(P.lvl,P.num));return}
+    const o=e.target.closest('[data-open]');if(o){close();openCase(o.dataset.l,+o.dataset.open);return}
     const sw=e.target.closest('[data-sw]');if(sw){switchTo(sw.dataset.sw);close();return}
     const del=e.target.closest('[data-del]');if(del){if(del.dataset.sure){removeProf(del.dataset.del)}else{del.dataset.sure=1;del.textContent='Πάτα ξανά για διαγραφή'}return}
     const rn=e.target.closest('[data-ren]');if(rn){profiles('',rn.dataset.ren);return}
@@ -864,10 +864,10 @@ function start(d){
   if(d&&d.lv)store=d;
   bind();
   window.claude?.hot?.snapshot?.(state);
-  open(store.lvl,store.lv[store.lvl].num);
+  openCase(store.lvl,store.lv[store.lvl].num);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }</script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
-<script type="module" src="cloud.js?v=17"></script>
+<script type="module" src="cloud.js?v=18"></script>
 </body></html>
