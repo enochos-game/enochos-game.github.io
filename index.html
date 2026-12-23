@@ -636,7 +636,9 @@ function loadProf(){try{const s=JSON.parse(localStorage.getItem(PKEY));if(s&&s.l
 function saveProf(){try{localStorage.setItem(PKEY,JSON.stringify(prof))}catch(e){}}
 let P=null,G=null,sel=1,hist=[],focus=-1,tick=null;
 
-function load(){store=blank();try{const s=JSON.parse(localStorage.getItem(skey()));if(s&&s.lv)store=s}catch(e){}}
+function load(){store=blank();try{const s=JSON.parse(localStorage.getItem(skey()));if(s&&s.lv)store=fill(s)}catch(e){}}
+// παλιές αποθηκεύσεις μπορεί να μην έχουν όλα τα επίπεδα
+function fill(s){const b=blank();s.lv=Object.assign(b.lv,s.lv||{});s.wins=Object.assign(b.wins,s.wins||{});if(!s.lv[s.lvl])s.lvl='e';return s}
 function save(){try{localStorage.setItem(skey(),JSON.stringify(store))}catch(e){}try{window.ENOCHOS_CLOUD?.onSave(store,curProf())}catch(e){}}
 const curProf=()=>prof.list.find(x=>x.id===prof.cur);
 
@@ -808,7 +810,7 @@ window.ENOCHOS={
     return p;
   },
   // βάζει την ενωμένη πρόοδο και ξανανοίγει την τωρινή υπόθεση
-  apply(s){if(!s||!s.lv)return;store=s;save();open(store.lvl,store.lv[store.lvl].num)},
+  apply(s){if(!s||!s.lv)return;store=fill(s);save();open(store.lvl,store.lv[store.lvl].num)},
   refresh(){if($('dlg').classList.contains('on')&&$('cloudbox'))window.ENOCHOS_CLOUD?.render($('cloudbox'));render()}
 };
 
@@ -867,5 +869,5 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }</script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
-<script type="module" src="cloud.js?v=16"></script>
+<script type="module" src="cloud.js?v=17"></script>
 </body></html>

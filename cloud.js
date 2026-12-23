@@ -1,7 +1,7 @@
 // Λογαριασμοί και συγχρονισμός προόδου με το Firebase.
 // Η πρόοδος μένει πάντα και στη συσκευή, οπότε το παιχνίδι παίζει και χωρίς ίντερνετ.
 // Όταν υπάρχει σύνδεση, η πρόοδος του συνδεδεμένου παίκτη ενώνεται με αυτή του λογαριασμού.
-import config from './firebase-config.js?v=16';
+import config from './firebase-config.js?v=17';
 
 const V = './vendor/firebase/';
 const box = { el: null, msg: '', err: '' };
@@ -21,7 +21,7 @@ const ERR = {
   'auth/unauthorized-domain': 'Η διεύθυνση του παιχνιδιού δεν έχει εγκριθεί στο Firebase.',
   'auth/too-many-requests': 'Πολλές προσπάθειες. Περίμενε λίγο και δοκίμασε ξανά.'
 };
-const say = (e) => { box.err = ERR[e?.code] || 'Κάτι πήγε στραβά. Δοκίμασε ξανά.'; box.msg = ''; draw(); };
+const say = (e) => { box.err = ERR[e?.code] || ('Κάτι πήγε στραβά. Δοκίμασε ξανά. (' + (e?.code || e?.message || 'άγνωστο') + ')'); box.msg = ''; draw(); };
 
 // Ενώνει δύο προόδους: για κάθε υπόθεση κρατάει την πιο προχωρημένη.
 function score(g) { if (!g) return -1; return g.acc ? 3 : g.solved ? 2 : (g.pos || []).some(c => c >= 0) ? 1 : 0; }
@@ -29,7 +29,7 @@ function merge(a, b) {
   if (!b || !b.lv) return a;
   if (!a || !a.lv) return b;
   const out = JSON.parse(JSON.stringify(a));
-  out.cases = out.cases || {};
+  out.cases = out.cases || {}; out.lv = out.lv || {}; out.wins = out.wins || {};
   for (const [k, g] of Object.entries(b.cases || {})) {
     const m = out.cases[k];
     if (score(g) > score(m) || (score(g) === score(m) && (g.t || 0) > (m?.t || 0))) out.cases[k] = g;
@@ -37,6 +37,7 @@ function merge(a, b) {
   for (const l of ['e', 'm', 'h']) {
     const solved = Object.entries(out.cases).filter(([k, g]) => k[0] === l && g && g.acc).length;
     out.wins[l] = Math.max(a.wins?.[l] || 0, b.wins?.[l] || 0, solved);
+    out.lv[l] = out.lv[l] || {};
     out.lv[l].num = Math.max(a.lv?.[l]?.num || 1, b.lv?.[l]?.num || 1);
   }
   return out;
@@ -66,7 +67,7 @@ async function boot() {
           await push(true);
         }
         box.msg = 'Η πρόοδος συγχρονίστηκε.'; box.err = '';
-      } catch (e) { box.err = 'Δεν έγινε συγχρονισμός τώρα. Θα γίνει όταν υπάρξει ίντερνετ.'; }
+      } catch (e) { console.error(e); box.err = 'Δεν έγινε συγχρονισμός τώρα. Θα γίνει όταν υπάρξει ίντερνετ.'; }
       void p;
     }
     draw(); window.ENOCHOS.refresh();
